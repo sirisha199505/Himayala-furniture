@@ -42,7 +42,7 @@ export default function AdminAnalytics() {
         {kpis.map((k) =>
         <div key={k.label} className="rounded-2xl border border-border bg-surface p-5">
             <k.icon size={20} className="text-brand" />
-            <div className="mt-4 font-display text-2xl font-bold text-charcoal">{k.value}</div>
+            <div className="mt-4 font-sans text-2xl font-bold text-charcoal tabular-nums">{k.value}</div>
             <div className="text-sm text-muted">{k.label}</div>
           </div>
         )}
@@ -51,14 +51,14 @@ export default function AdminAnalytics() {
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-border bg-surface p-5">
           <span className="text-sm text-muted">Booked revenue</span>
-          <div className="mt-1 font-display text-xl font-bold text-charcoal">
+          <div className="mt-1 font-sans text-xl font-bold text-charcoal tabular-nums">
             {summary ? formatPrice(summary.revenue) : "—"}
           </div>
           <p className="mt-1 text-xs text-muted">All orders except cancelled.</p>
         </div>
         <div className="rounded-2xl border border-border bg-surface p-5">
           <span className="text-sm text-muted">Delivered revenue</span>
-          <div className="mt-1 font-display text-xl font-bold text-success">
+          <div className="mt-1 font-sans text-xl font-bold text-success tabular-nums">
             {summary ? formatPrice(summary.revenue_delivered ?? 0) : "—"}
           </div>
           <p className="mt-1 text-xs text-muted">
@@ -67,7 +67,7 @@ export default function AdminAnalytics() {
         </div>
         <div className="rounded-2xl border border-border bg-surface p-5">
           <span className="text-sm text-muted">Cancelled</span>
-          <div className="mt-1 font-display text-xl font-bold text-muted">
+          <div className="mt-1 font-sans text-xl font-bold text-muted tabular-nums">
             {summary ? formatPrice(summary.revenue_cancelled ?? 0) : "—"}
           </div>
           <p className="mt-1 text-xs text-muted">

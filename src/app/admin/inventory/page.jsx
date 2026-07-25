@@ -1,15 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { Minus, Plus, Check, Loader2 } from "lucide-react";
+import { Minus, Plus, Check, Loader2, Search } from "lucide-react";
 import { useAdminData } from "@/store/admin-data";
 import { useMounted } from "@/lib/use-mounted";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 function statusOf(stock, inStock) {
   if (!inStock || stock <= 0) return "Made to Order";
   return stock < 8 ? "Low Stock" : "In Stock";
 }
+
+const STATUS_ORDER = ["In Stock", "Low Stock", "Made to Order"];
 
 const color = {
   "In Stock": "bg-success/10 text-success",
@@ -20,6 +23,8 @@ const color = {
 export default function AdminInventory() {
   const mounted = useMounted();
   const { data, load, update, loading, error } = useAdminData();
+  const [statusFilter, setStatusFilter] = React.useState("All");
+  const [search, setSearch] = React.useState("");
 
   React.useEffect(() => {
     if (mounted) load("products");
@@ -28,6 +33,24 @@ export default function AdminInventory() {
   if (!mounted) return null;
 
   const products = data.products ?? [];
+
+  // Live count per stock status, for the filter chips.
+  const counts = products.reduce((m, p) => {
+    const s = statusOf(Number(p.stock ?? 0), p.inStock);
+    m[s] = (m[s] || 0) + 1;
+    return m;
+  }, {});
+
+  const q = search.trim().toLowerCase();
+  const filtered = products.filter((p) => {
+    if (
+    statusFilter !== "All" &&
+    statusOf(Number(p.stock ?? 0), p.inStock) !== statusFilter)
+    return false;
+    if (q && !`${p.name ?? ""} ${p.category ?? ""}`.toLowerCase().includes(q))
+    return false;
+    return true;
+  });
 
   return (
     <div className="space-y-6">
@@ -44,6 +67,40 @@ export default function AdminInventory() {
         </div>
       }
 
+      {/* Filter by stock status + search */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap gap-2">
+          {["All", ...STATUS_ORDER].map((s) => {
+            const n = s === "All" ? products.length : counts[s] ?? 0;
+            const activeChip = statusFilter === s;
+            return (
+              <button
+                key={s}
+                onClick={() => setStatusFilter(s)}
+                className={cn(
+                  "rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
+                  activeChip ?
+                  "bg-brand text-white" :
+                  "border border-border bg-surface text-charcoal hover:border-brand hover:text-brand"
+                )}>
+
+                {s} <span className={cn("tabular-nums", activeChip ? "text-white/70" : "text-muted")}>{n}</span>
+              </button>);
+
+          })}
+        </div>
+        <div className="relative sm:w-64">
+          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by name, category…"
+            aria-label="Search inventory"
+            className="w-full rounded-full border border-border bg-surface py-2 pl-10 pr-4 text-sm outline-none focus:border-brand" />
+
+        </div>
+      </div>
+
       <div className="overflow-hidden rounded-2xl border border-border bg-surface">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
@@ -57,13 +114,17 @@ export default function AdminInventory() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {products.map((p) =>
+              {filtered.map((p) =>
               <InventoryRow key={p.id} product={p} update={update} />
               )}
-              {products.length === 0 &&
+              {filtered.length === 0 &&
               <tr>
                   <td colSpan={5} className="px-5 py-12 text-center text-muted">
-                    {loading?.products ? "Loading…" : "No products yet."}
+                    {loading?.products ?
+                    "Loading…" :
+                    products.length === 0 ?
+                    "No products yet." :
+                    "No products match this filter."}
                   </td>
                 </tr>
               }

@@ -9,16 +9,27 @@ import {
 import { useAdminData } from "@/store/admin-data";
 import { useAdminAuth } from "@/store/admin-auth";
 import { useMounted } from "@/lib/use-mounted";
+import { getAnalytics } from "@/lib/api";
+import { formatPrice } from "@/lib/utils";
 
 export default function AdminDashboard() {
   const mounted = useMounted();
   const { data, load } = useAdminData();
   const { user } = useAdminAuth();
 
+  const [summary, setSummary] = React.useState(null);
+
   React.useEffect(() => {
     if (!mounted) return;
     ["products", "gallery", "blogs", "leads"].forEach((e) => load(e));
   }, [mounted, load]);
+
+  // Real commerce figures for the super-admin overview (status-aware: revenue
+  // excludes cancelled orders, delivered revenue is realised).
+  React.useEffect(() => {
+    if (!mounted || user?.role !== "super") return;
+    getAnalytics().then(setSummary).catch(() => {});
+  }, [mounted, user?.role]);
 
   if (!mounted) return null;
 
@@ -35,11 +46,13 @@ export default function AdminDashboard() {
   { label: "New Leads", value: counts.leads, icon: Inbox, href: "/admin/leads", trend: "+12 this week" },
   { label: "Blog Posts", value: counts.blogs, icon: Newspaper, href: "/admin/blogs", trend: "+1 this month" }];
 
+  // Derived from live analytics (no more hardcoded mock figures). Revenue is
+  // status-aware: `revenue` = all non-cancelled orders; delivered is realised.
   const superStats = [
-  { label: "Revenue (MTD)", value: "₹18.4L", icon: IndianRupee, trend: "+22% MoM" },
-  { label: "Orders", value: "146", icon: ShoppingCart, trend: "+8% MoM" },
-  { label: "Customers", value: "2,310", icon: Users, trend: "+5% MoM" },
-  { label: "Conversion", value: "4.8%", icon: TrendingUp, trend: "+0.6pt" }];
+  { label: "Booked Revenue", value: summary ? formatPrice(summary.revenue ?? 0) : "—", icon: IndianRupee, sub: "All orders except cancelled" },
+  { label: "Delivered Revenue", value: summary ? formatPrice(summary.revenueDelivered ?? 0) : "—", icon: TrendingUp, sub: `${summary?.ordersDelivered ?? 0} delivered` },
+  { label: "Orders", value: summary ? String(summary.orders ?? 0) : "—", icon: ShoppingCart, sub: `${summary?.ordersCancelled ?? 0} cancelled` },
+  { label: "Customers", value: summary ? String(summary.customers ?? 0) : "—", icon: Users, sub: "Total" }];
 
   const recentLeads = (data.leads ?? []).slice(0, 5);
 
@@ -68,7 +81,7 @@ export default function AdminDashboard() {
               </span>
               <ArrowUpRight size={18} className="text-muted opacity-0 transition-opacity group-hover:opacity-100" />
             </div>
-            <div className="mt-4 font-display text-3xl font-bold text-charcoal">
+            <div className="mt-4 font-sans text-3xl font-bold text-charcoal tabular-nums">
               {s.value}
             </div>
             <div className="text-sm text-muted">{s.label}</div>
@@ -87,9 +100,9 @@ export default function AdminDashboard() {
             {superStats.map((s) =>
           <div key={s.label} className="rounded-2xl bg-charcoal p-5 text-white">
                 <s.icon size={22} className="text-bronze" />
-                <div className="mt-4 font-display text-2xl font-bold">{s.value}</div>
+                <div className="mt-4 font-sans text-2xl font-bold tabular-nums">{s.value}</div>
                 <div className="text-sm text-white/60">{s.label}</div>
-                <div className="mt-2 text-xs font-medium text-bronze">{s.trend}</div>
+                <div className="mt-2 text-xs font-medium text-bronze">{s.sub}</div>
               </div>
           )}
           </div>

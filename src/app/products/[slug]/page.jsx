@@ -140,7 +140,7 @@ export default async function ProductPage({
             <div className="mt-5 flex flex-wrap items-end gap-3">
               {product.price > 0 ?
               <>
-                  <span className="font-display text-3xl font-bold text-charcoal">
+                  <span className="font-sans text-3xl font-bold text-charcoal tabular-nums">
                     {formatPrice(product.price)}
                   </span>
                   {discount > 0 &&

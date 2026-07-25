@@ -44,6 +44,15 @@ export function EntityManager({
   ) :
   records;
 
+  // Spell out what the box searches (its visible, non-image columns) instead of
+  // a vague "Search products…", so admins know what terms will match.
+  const searchableLabels = columns.
+  filter((c) => !c.image && c.key !== "image").
+  map((c) => c.label.toLowerCase());
+  const searchPlaceholder = searchableLabels.length ?
+  `Search by ${searchableLabels.slice(0, 4).join(", ")}…` :
+  `Search ${title.toLowerCase()}…`;
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -75,7 +84,8 @@ export function EntityManager({
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={`Search ${title.toLowerCase()}…`}
+          placeholder={searchPlaceholder}
+          aria-label={`Search ${title}`}
           className="w-full rounded-full border border-border bg-surface py-2.5 pl-11 pr-4 text-sm outline-none focus:border-brand" />
         
       </div>

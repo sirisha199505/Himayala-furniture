@@ -128,7 +128,7 @@ function ProductCardBase({ product, removeFromWishlistOnAdd = false }) {
         <div className="mt-3 flex items-end gap-2">
           {product.price > 0 ?
           <>
-              <span className="text-xl font-semibold text-charcoal">
+              <span className="text-xl font-semibold text-charcoal tabular-nums">
                 {formatPrice(product.price)}
               </span>
               {discount > 0 &&

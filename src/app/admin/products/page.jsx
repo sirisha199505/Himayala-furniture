@@ -39,7 +39,14 @@ export default function AdminProducts() {
       fields={[
       { name: "name", label: "Product Name", required: true },
       { name: "category", label: "Category", type: "select", options: catSlugs, required: true },
-      { name: "price", label: "Price (₹)", type: "number", min: 0 },
+      {
+        name: "price",
+        label: "Price (₹)",
+        type: "number",
+        min: 0,
+        required: true,
+        hint: "Required. Enter 0 to show “Price on Request” instead of an amount."
+      },
       { name: "mrp", label: "MRP (₹)", type: "number", min: 0 },
       { name: "rating", label: "Rating (0–5)", type: "number", min: 0, max: 5, step: 0.1 },
       { name: "reviews", label: "Reviews", type: "number", min: 0, step: 1 },
