@@ -17,9 +17,16 @@ export const revalidate = 30;
 
 export default async function GalleryPage() {
   const galleryItems = await getGallery();
-  const galleryCategories = [
-  "All",
-  ...Array.from(new Set(galleryItems.map((g) => g.category)))];
+  // Build canonical category buttons: drop blanks and collapse values that
+  // differ only by case/whitespace to a single label (keeping first spelling).
+  const catByKey = new Map();
+  for (const g of galleryItems) {
+    const label = g.category?.toString().trim();
+    if (label && !catByKey.has(label.toLowerCase())) {
+      catByKey.set(label.toLowerCase(), label);
+    }
+  }
+  const galleryCategories = ["All", ...catByKey.values()];
   return (
     <>
       <JsonLd

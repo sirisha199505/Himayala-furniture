@@ -15,7 +15,7 @@ import { useWishlist, useCompare } from "@/store/wishlist";
 import { useCart } from "@/store/cart";
 import { useMounted } from "@/lib/use-mounted";
 
-export function ProductCard({ product, removeFromWishlistOnAdd = false }) {
+function ProductCardBase({ product, removeFromWishlistOnAdd = false }) {
   const mounted = useMounted();
   const [imgError, setImgError] = React.useState(false);
   const wishlist = useWishlist();
@@ -183,6 +183,11 @@ export function ProductCard({ product, removeFromWishlistOnAdd = false }) {
     </div>);
 
 }
+
+// Memoised: when the shopper types in the products search, the parent re-renders
+// on every keystroke — without this, all visible cards (each with an optimised
+// image + several icons) re-render too, which is what made typing feel frozen.
+export const ProductCard = React.memo(ProductCardBase);
 
 function IconButton({
   children,

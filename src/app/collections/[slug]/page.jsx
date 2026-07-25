@@ -42,7 +42,15 @@ export default async function CollectionPage({
 
   const cats = col.categorySlugs ?? [];
   const products = await getProducts();
-  const items = products.filter((p) => cats.includes(p.category));
+  // Order the collection the same way the catalogue's "Featured" sort does —
+  // best sellers first, then by rating — instead of raw DB insertion order.
+  const items = products.
+  filter((p) => cats.includes(p.category)).
+  sort(
+    (a, b) =>
+    Number(Boolean(b.bestSeller)) - Number(Boolean(a.bestSeller)) || (
+    Number(b.rating) || 0) - (Number(a.rating) || 0)
+  );
 
   return (
     <>

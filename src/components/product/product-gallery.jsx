@@ -5,6 +5,41 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { useProductMedia } from "@/components/product/product-media";
 
+// Renders through Next's optimizer (fast, responsive) but falls back to a plain
+// browser-loaded <img> if optimization fails — e.g. a pasted image URL that is
+// hotlink/auth-protected and answers the server-side optimizer with a 401/403.
+// Without this, one bad image URL turns the whole detail page into an error.
+function SmartImage({ src, alt, className, sizes, priority, style }) {
+  const [failed, setFailed] = React.useState(false);
+  // Reset when the source changes so a good image isn't stuck on a stale error.
+  React.useEffect(() => {setFailed(false);}, [src]);
+
+  if (failed) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return (
+      <img
+        src={src}
+        alt={alt}
+        className={cn("absolute inset-0 h-full w-full", className)}
+        style={style} />);
+
+
+  }
+
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      fill
+      priority={priority}
+      sizes={sizes}
+      className={className}
+      style={style}
+      onError={() => setFailed(true)} />);
+
+
+}
+
 export function ProductGallery({
   images,
   name
@@ -56,7 +91,7 @@ export function ProductGallery({
             "border-transparent opacity-70 hover:opacity-100"
           )}>
           
-            <Image src={src} alt="" fill sizes="80px" className="object-cover" />
+            <SmartImage src={src} alt="" sizes="80px" className="object-cover" />
           </button>
         )}
       </div>
@@ -68,10 +103,9 @@ export function ProductGallery({
         onMouseLeave={() => setZoom(false)}
         onMouseMove={onMove}>
         
-        <Image
+        <SmartImage
           src={current}
           alt={name}
-          fill
           priority
           sizes="(max-width: 1024px) 100vw, 50vw"
           className={cn(

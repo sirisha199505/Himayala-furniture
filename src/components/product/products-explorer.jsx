@@ -20,6 +20,9 @@ export function ProductsExplorer() {
   const paramsKey = params.toString();
 
   const [query, setQuery] = React.useState("");
+  // The input stays bound to `query` (instant), but filtering runs off this
+  // deferred copy so fast typing while toggling filters doesn't block the UI.
+  const deferredQuery = React.useDeferredValue(query);
   const [cats, setCats] = React.useState(
     initialCategory ? [initialCategory] : []
   );
@@ -29,6 +32,12 @@ export function ProductsExplorer() {
   const [mats, setMats] = React.useState([]);
   const [colors, setColors] = React.useState([]);
   const [maxPrice, setMaxPrice] = React.useState(priceRange.max);
+  // Keep the price cap pinned to the live max until the shopper drags it, so a
+  // late-loading catalogue with pricier items doesn't silently hide them.
+  const priceTouched = React.useRef(false);
+  React.useEffect(() => {
+    if (!priceTouched.current) setMaxPrice(priceRange.max);
+  }, [priceRange.max]);
   const [sort, setSort] = React.useState("featured");
   const [visible, setVisible] = React.useState(PAGE_SIZE);
   const [drawerOpen, setDrawerOpen] = React.useState(false);
@@ -50,6 +59,7 @@ export function ProductsExplorer() {
     setColls(initialCollection ? [initialCollection] : []);
     setMats([]);
     setColors([]);
+    priceTouched.current = false;
     setMaxPrice(priceRange.max);
     setSort("featured");
     setDrawerOpen(false);
@@ -68,8 +78,9 @@ export function ProductsExplorer() {
     const collCats = colls.length ?
     new Set(colls.flatMap((slug) => collectionCategories[slug] ?? [])) :
     null;
+    const q = deferredQuery.trim().toLowerCase();
     let list = products.filter((p) => {
-      if (query && !`${p.name} ${p.description}`.toLowerCase().includes(query.toLowerCase()))
+      if (q && !`${p.name} ${p.description}`.toLowerCase().includes(q))
       return false;
       if (collCats && !collCats.has(p.category)) return false;
       if (cats.length && !cats.includes(p.category)) return false;
@@ -98,9 +109,12 @@ export function ProductsExplorer() {
         );
     }
     return list;
-  }, [query, colls, cats, mats, colors, maxPrice, sort]);
+    // `products` and `priceRange.max` MUST be here — otherwise the list stays
+    // frozen on the static seed and never reflects the live catalogue once it
+    // loads (the "search/filter shows wrong results" glitch).
+  }, [deferredQuery, colls, cats, mats, colors, maxPrice, sort, products, priceRange.max]);
 
-  React.useEffect(() => setVisible(PAGE_SIZE), [query, colls, cats, mats, colors, maxPrice, sort]);
+  React.useEffect(() => setVisible(PAGE_SIZE), [deferredQuery, colls, cats, mats, colors, maxPrice, sort]);
 
   const activeCount =
   colls.length + cats.length + mats.length + colors.length + (
@@ -111,6 +125,7 @@ export function ProductsExplorer() {
     setCats([]);
     setMats([]);
     setColors([]);
+    priceTouched.current = false;
     setMaxPrice(priceRange.max);
     setQuery("");
   };
@@ -149,7 +164,7 @@ export function ProductsExplorer() {
         max={priceRange.max}
         step={1000}
         value={maxPrice}
-        onChange={(e) => setMaxPrice(Number(e.target.value))}
+        onChange={(e) => {priceTouched.current = true;setMaxPrice(Number(e.target.value));}}
         className="w-full accent-brand"
         aria-label="Maximum price" />
       

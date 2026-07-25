@@ -16,8 +16,12 @@ export function MasonryGallery({
   const [active, setActive] = React.useState("All");
   const [lightbox, setLightbox] = React.useState(null);
 
+  // Compare categories case/whitespace-insensitively so an item stored as
+  // "office " or "Living room" still falls under its button instead of silently
+  // vanishing from — or leaking into — the wrong category.
+  const norm = (s) => (s ?? "").toString().trim().toLowerCase();
   const filtered =
-  active === "All" ? items : items.filter((i) => i.category === active);
+  active === "All" ? items : items.filter((i) => norm(i.category) === norm(active));
 
   const open = lightbox !== null ? filtered[lightbox] : null;
 
