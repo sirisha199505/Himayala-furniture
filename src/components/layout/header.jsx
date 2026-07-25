@@ -44,10 +44,27 @@ export function Header({ config = DEFAULT_STORE_CONFIG }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // NOTE: `pathname` ignores the query string, so this alone does NOT fire for
+  // /products → /products?category=sofas. Every mega-menu link therefore closes
+  // the menu itself (see closeMega below) — otherwise the overlay stays open
+  // covering the screen whenever a shopper switches category from /products.
   React.useEffect(() => {
     setMobileOpen(false);
     setMegaOpen(false);
   }, [pathname]);
+
+  const closeMega = React.useCallback(() => setMegaOpen(false), []);
+
+  // Escape closes the overlay — it covers the viewport, so there must be a
+  // keyboard way out that doesn't require finding the caret again.
+  React.useEffect(() => {
+    if (!megaOpen) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") setMegaOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [megaOpen]);
 
   // Admin pages use their own chrome
   if (pathname?.startsWith("/admin")) return null;
@@ -95,6 +112,7 @@ export function Header({ config = DEFAULT_STORE_CONFIG }) {
                   <Link
                 href={item.href}
                 prefetch
+                onClick={closeMega}
                 className={cn(
                   "rounded-full px-3 py-2 text-sm font-medium transition-colors",
                   pathname?.startsWith("/products") ?
@@ -183,6 +201,7 @@ export function Header({ config = DEFAULT_STORE_CONFIG }) {
                   <Link
                     key={c.slug}
                     href={`/products?category=${c.slug}`}
+                    onClick={closeMega}
                     className="group flex items-center justify-between rounded-xl px-3 py-2 transition-colors hover:bg-beige">
                     
                         <span>
@@ -221,6 +240,7 @@ export function Header({ config = DEFAULT_STORE_CONFIG }) {
                   <Link
                     key={col.slug}
                     href={`/collections/${col.slug}`}
+                    onClick={closeMega}
                     className="group relative overflow-hidden rounded-2xl">
                     
                         <div className="relative aspect-[4/3]">

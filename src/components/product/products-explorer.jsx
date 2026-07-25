@@ -41,6 +41,8 @@ export function ProductsExplorer() {
   const [sort, setSort] = React.useState("featured");
   const [visible, setVisible] = React.useState(PAGE_SIZE);
   const [drawerOpen, setDrawerOpen] = React.useState(false);
+  // True when starting a search auto-cleared the filters, so we can say so.
+  const [clearedForSearch, setClearedForSearch] = React.useState(false);
 
   // Real per-category counts from the live catalogue — the stored `count` field
   // is a hand-entered value that drifts out of sync, so we never trust it here.
@@ -73,6 +75,7 @@ export function ProductsExplorer() {
     setSort("featured");
     setDrawerOpen(false);
     setVisible(PAGE_SIZE);
+    setClearedForSearch(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paramsKey]);
 
@@ -142,15 +145,69 @@ export function ProductsExplorer() {
   colls.length + cats.length + mats.length + colors.length + (
   maxPrice < priceRange.max ? 1 : 0);
 
-  const clearAll = () => {
+  // Clears the narrowing filters but leaves the search box alone.
+  const clearFilters = React.useCallback(() => {
     setColls([]);
     setCats([]);
     setMats([]);
     setColors([]);
     priceTouched.current = false;
     setMaxPrice(priceRange.max);
+  }, [priceRange.max]);
+
+  const clearAll = () => {
+    clearFilters();
     setQuery("");
+    setClearedForSearch(false);
   };
+
+  // A shopper who arrives from the mega menu on /products?category=sofas and
+  // then searches "dining table" would get zero results, with the culprit
+  // filter invisible on mobile (it lives inside the Filters drawer). So the
+  // moment a NEW search starts, drop the filters that would silently narrow it
+  // — and say so, instead of showing a bewildering empty state. Filters applied
+  // *after* the search still refine it as usual.
+  function onQueryChange(next) {
+    const startingNewSearch = query.trim() === "" && next.trim() !== "";
+    setQuery(next);
+    if (startingNewSearch && activeCount > 0) {
+      clearFilters();
+      setClearedForSearch(true);
+    } else if (next.trim() === "") {
+      setClearedForSearch(false);
+    }
+  }
+
+  // Every applied filter, as a removable chip — so the state is never hidden
+  // behind a drawer or an unscrolled sidebar.
+  const activeChips = [
+  ...colls.map((slug) => ({
+    key: `coll:${slug}`,
+    label: collections.find((c) => c.slug === slug)?.name ?? slug,
+    remove: () => toggle(setColls)(slug)
+  })),
+  ...cats.map((slug) => ({
+    key: `cat:${slug}`,
+    label: catNameBySlug[slug] ?? slug,
+    remove: () => toggle(setCats)(slug)
+  })),
+  ...mats.map((m) => ({
+    key: `mat:${m}`,
+    label: m,
+    remove: () => toggle(setMats)(m)
+  })),
+  ...colors.map((c) => ({
+    key: `color:${c}`,
+    label: c,
+    remove: () => toggle(setColors)(c)
+  })),
+  ...(maxPrice < priceRange.max ?
+  [{
+    key: "price",
+    label: `Up to ${formatPrice(maxPrice)}`,
+    remove: () => {priceTouched.current = false;setMaxPrice(priceRange.max);}
+  }] :
+  [])];
 
   const Filters =
   <div className="space-y-7">
@@ -239,7 +296,7 @@ export function ProductsExplorer() {
             <h2 className="font-display text-lg font-semibold">Filters</h2>
             {activeCount > 0 &&
             <button
-              onClick={clearAll}
+              onClick={clearFilters}
               className="text-sm font-medium text-brand hover:underline">
               
                 Clear ({activeCount})
@@ -261,14 +318,14 @@ export function ProductsExplorer() {
             
             <input
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => onQueryChange(e.target.value)}
               placeholder="Search furniture…"
               className="w-full rounded-full border border-border bg-surface py-3 pl-11 pr-11 text-sm outline-none transition-colors focus:border-brand" />
 
             {query &&
             <button
               type="button"
-              onClick={() => setQuery("")}
+              onClick={() => onQueryChange("")}
               aria-label="Clear search"
               className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted transition-colors hover:bg-beige hover:text-charcoal">
 
@@ -326,6 +383,40 @@ export function ProductsExplorer() {
 
         })()}
 
+        {/* Active filters, always visible at every breakpoint — on mobile the
+            sidebar is hidden in a drawer, which is how a stray category filter
+            used to turn a search into a baffling "0 products". */}
+        {activeChips.length > 0 &&
+        <div className="mb-5 flex flex-wrap items-center gap-2">
+            <span className="text-sm text-muted">Filtered by:</span>
+            {activeChips.map((chip) =>
+          <button
+            key={chip.key}
+            type="button"
+            onClick={chip.remove}
+            aria-label={`Remove filter ${chip.label}`}
+            className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/5 px-3 py-1 text-sm font-medium text-brand transition-colors hover:bg-brand/10">
+
+                {chip.label}
+                <X size={13} />
+              </button>
+          )}
+            <button
+            type="button"
+            onClick={clearFilters}
+            className="text-sm font-medium text-muted underline hover:text-charcoal">
+
+              Clear filters
+            </button>
+          </div>
+        }
+
+        {clearedForSearch &&
+        <p className="mb-5 rounded-xl border border-border bg-beige/40 px-4 py-2.5 text-sm text-warmbrown">
+            Filters were cleared so your search covers the whole catalogue.
+          </p>
+        }
+
         <p className="mb-5 text-sm text-muted">
           Showing{" "}
           <span className="font-semibold text-charcoal">
@@ -338,11 +429,24 @@ export function ProductsExplorer() {
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-20 text-center">
             <Frown size={40} className="text-muted" />
             <p className="mt-4 font-display text-xl font-semibold">
-              No products match your filters
+              {query.trim() ?
+            `No products match “${query.trim()}”` :
+            "No products match your filters"}
             </p>
-            <Button onClick={clearAll} variant="outline" className="mt-5">
-              Clear all filters
-            </Button>
+            {/* Name the culprit rather than leaving the shopper to guess. */}
+            {activeCount > 0 &&
+            <p className="mt-1.5 text-sm text-muted">
+                {activeCount} filter{activeCount > 1 ? "s" : ""} still applied.
+              </p>
+            }
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
+              {query.trim() && activeCount > 0 &&
+            <Button onClick={clearFilters}>Search all products</Button>
+            }
+              <Button onClick={clearAll} variant="outline">
+                Clear {query.trim() && activeCount > 0 ? "everything" : "all filters"}
+              </Button>
+            </div>
           </div> :
 
         <>
@@ -396,7 +500,7 @@ export function ProductsExplorer() {
               </div>
               {Filters}
               <div className="mt-6 flex gap-3">
-                <Button variant="outline" className="flex-1" onClick={clearAll}>
+                <Button variant="outline" className="flex-1" onClick={clearFilters}>
                   Clear
                 </Button>
                 <Button className="flex-1" onClick={() => setDrawerOpen(false)}>
