@@ -31,13 +31,13 @@ const DEFAULT_TIMEOUT = 15000;
 // worth waiting out a cold start rather than declaring a real product missing.
 const DETAIL_TIMEOUT = 25000;
 
-async function fetchPublic(path, fallback, { timeout = DEFAULT_TIMEOUT, noStore = false } = {}) {
+async function fetchPublic(path, fallback, { timeout = DEFAULT_TIMEOUT } = {}) {
   try {
     const res = await fetch(`${API_BASE}/public/${path}`, {
-      // `noStore` bypasses Next/Vercel's durable Data Cache and fetches live.
-      // Used for detail-by-slug lookups so a transient API blip can never get
-      // cached as a permanent 404 for a product that actually exists.
-      ...(noStore ? { cache: "no-store" } : { next: { revalidate: REVALIDATE } }),
+      // NOTE: do NOT use `cache: "no-store"` here — these detail routes export
+      // `revalidate = 30`, and mixing no-store with a static revalidate crashes
+      // the route at render time (500 on every product/collection/blog page).
+      next: { revalidate: REVALIDATE },
       // Fail fast (don't hang the build/render) if the API is slow/unreachable
       // — we fall back to the static catalog in that case.
       signal: AbortSignal.timeout(timeout)
@@ -77,8 +77,7 @@ export async function getProducts() {
 
 export async function getProduct(slug) {
   const data = await fetchPublic(`products/slug/${encodeURIComponent(slug)}`, null, {
-    timeout: DETAIL_TIMEOUT,
-    noStore: true
+    timeout: DETAIL_TIMEOUT
   });
   if (data) return normalizeProduct(data);
   // The by-slug endpoint missed — fall back to the full list (covers timing /
@@ -97,8 +96,7 @@ export async function getCategories() {
 // --- Editorial content ------------------------------------------------------
 async function getBySlug(list, slug, fallbackList) {
   const data = await fetchPublic(`${list}/slug/${encodeURIComponent(slug)}`, null, {
-    timeout: DETAIL_TIMEOUT,
-    noStore: true
+    timeout: DETAIL_TIMEOUT
   });
   return data || fallbackList.find((x) => x.slug === slug) || null;
 }
