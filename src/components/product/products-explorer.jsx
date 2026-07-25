@@ -50,6 +50,15 @@ export function ProductsExplorer() {
     return m;
   }, [products]);
 
+  // Map a category slug -> its display name so searching a category term
+  // (e.g. "chairs") matches products in that category, not just products whose
+  // name/description happen to contain the word.
+  const catNameBySlug = React.useMemo(() => {
+    const m = {};
+    for (const c of categories) m[c.slug] = c.name;
+    return m;
+  }, [categories]);
+
   // Re-sync every filter with the URL whenever it changes. Navigating to
   // /products (e.g. "View all products") clears the query string, which resets
   // all filters and dropdowns back to their defaults.
@@ -80,8 +89,21 @@ export function ProductsExplorer() {
     null;
     const q = deferredQuery.trim().toLowerCase();
     let list = products.filter((p) => {
-      if (q && !`${p.name} ${p.description}`.toLowerCase().includes(q))
-      return false;
+      if (q) {
+        // Search across name, descriptions, category (slug + display name),
+        // materials and badges — so "chairs" finds products in the Chairs
+        // category even when the word isn't in the product name.
+        const haystack = [
+        p.name,
+        p.shortDescription,
+        p.description,
+        p.category,
+        catNameBySlug[p.category],
+        ...(Array.isArray(p.materials) ? p.materials : []),
+        ...(Array.isArray(p.badges) ? p.badges : [])].
+        join(" ").toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
       if (collCats && !collCats.has(p.category)) return false;
       if (cats.length && !cats.includes(p.category)) return false;
       if (mats.length && !p.materials.some((m) => mats.includes(m))) return false;
@@ -112,7 +134,7 @@ export function ProductsExplorer() {
     // `products` and `priceRange.max` MUST be here — otherwise the list stays
     // frozen on the static seed and never reflects the live catalogue once it
     // loads (the "search/filter shows wrong results" glitch).
-  }, [deferredQuery, colls, cats, mats, colors, maxPrice, sort, products, priceRange.max]);
+  }, [deferredQuery, colls, cats, mats, colors, maxPrice, sort, products, priceRange.max, catNameBySlug]);
 
   React.useEffect(() => setVisible(PAGE_SIZE), [deferredQuery, colls, cats, mats, colors, maxPrice, sort]);
 
