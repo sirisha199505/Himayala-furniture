@@ -21,10 +21,15 @@ export default function AdminAnalytics() {
 
   if (!mounted) return null;
 
+  // NOTE: getAnalytics() camelCases the payload, so read `revenueDelivered`,
+  // never `revenue_delivered` — snake_case keys resolve to undefined and every
+  // figure silently renders as ₹0.
+  const money = (key) => summary ? formatPrice(Number(summary[key] ?? 0)) : "—";
+
   const kpis = [
   { label: "Products", value: summary?.products ?? "—", icon: Sofa },
   { label: "Leads", value: summary?.leads ?? "—", icon: Inbox },
-  { label: "Orders", value: summary?.orders ?? "—", icon: ShoppingCart },
+  { label: "Orders", value: summary?.ordersValid ?? summary?.orders ?? "—", icon: ShoppingCart },
   { label: "Customers", value: summary?.customers ?? "—", icon: Users }];
 
   return (
@@ -48,33 +53,63 @@ export default function AdminAnalytics() {
         )}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-border bg-surface p-5">
-          <span className="text-sm text-muted">Booked revenue</span>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-2xl border border-brand/30 bg-brand/5 p-5">
+          <span className="text-sm text-muted">Net revenue</span>
           <div className="mt-1 font-sans text-xl font-bold text-charcoal tabular-nums">
-            {summary ? formatPrice(summary.revenue) : "—"}
+            {money("revenue")}
           </div>
-          <p className="mt-1 text-xs text-muted">All orders except cancelled.</p>
+          <p className="mt-1 text-xs text-muted">
+            {summary ? `${summary.ordersBooked ?? 0} orders · cancelled & unpaid excluded` : "—"}
+          </p>
         </div>
         <div className="rounded-2xl border border-border bg-surface p-5">
           <span className="text-sm text-muted">Delivered revenue</span>
           <div className="mt-1 font-sans text-xl font-bold text-success tabular-nums">
-            {summary ? formatPrice(summary.revenue_delivered ?? 0) : "—"}
+            {money("revenueDelivered")}
           </div>
           <p className="mt-1 text-xs text-muted">
-            {summary ? `${summary.orders_delivered ?? 0} delivered` : "—"}
+            {summary ? `${summary.ordersDelivered ?? 0} delivered · realised` : "—"}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-border bg-surface p-5">
+          <span className="text-sm text-muted">In pipeline</span>
+          <div className="mt-1 font-sans text-xl font-bold text-walnut tabular-nums">
+            {money("revenuePipeline")}
+          </div>
+          <p className="mt-1 text-xs text-muted">
+            {summary ? `${summary.ordersPipeline ?? 0} not yet delivered` : "—"}
           </p>
         </div>
         <div className="rounded-2xl border border-border bg-surface p-5">
           <span className="text-sm text-muted">Cancelled</span>
           <div className="mt-1 font-sans text-xl font-bold text-muted tabular-nums">
-            {summary ? formatPrice(summary.revenue_cancelled ?? 0) : "—"}
+            −{money("revenueCancelled")}
           </div>
           <p className="mt-1 text-xs text-muted">
-            {summary ? `${summary.orders_cancelled ?? 0} cancelled · excluded` : "—"}
+            {summary ? `${summary.ordersCancelled ?? 0} cancelled · deducted` : "—"}
           </p>
         </div>
       </div>
+
+      {/* Abandoned Razorpay attempts keep the default 'Processing' status but no
+          money ever arrives, so they are held out of every revenue figure. */}
+      {summary && (summary.ordersUnpaid ?? 0) > 0 &&
+      <div className="rounded-2xl border border-dashed border-border bg-surface px-5 py-4 text-sm">
+          <span className="font-semibold text-charcoal">
+            {summary.ordersUnpaid} unpaid checkout {summary.ordersUnpaid === 1 ? "attempt" : "attempts"}
+          </span>
+          <span className="text-muted">
+            {" "}worth {money("revenueUnpaid")} — payment was never completed, so
+            they are excluded from net revenue.
+          </span>
+        </div>
+      }
+
+      <p className="text-xs text-muted">
+        Net revenue = delivered + pipeline. Cancelled orders and failed or
+        abandoned payments are never counted.
+      </p>
 
       <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-surface px-6 py-12 text-center">
         <BarChart3 size={28} className="text-muted" />

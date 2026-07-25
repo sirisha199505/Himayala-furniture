@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { galleryItems } from "@/data/gallery";
+import { getGallery } from "@/lib/catalog";
 import { Container } from "@/components/layout/container";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { Reveal } from "@/components/motion/reveal";
 import { MasonryGallery } from "@/components/gallery/masonry-gallery";
 import { Button } from "@/components/ui/button";
 
-export function GalleryPreview() {
+// Reads the live gallery so images added in the admin console show up here too
+// (this section used to render the static src/data/gallery.js list forever).
+export async function GalleryPreview() {
+  const galleryItems = await getGallery();
   return (
     <section className="py-16 sm:py-20">
       <Container>

@@ -6,8 +6,13 @@
 // backend expects, and camelCase (frontend) <-> snake_case (DB) conversion.
 // ---------------------------------------------------------------------------
 
-export const API_BASE =
-  (process.env.NEXT_PUBLIC_API_URL || "http://localhost:9292/api").replace(/\/$/, "");
+// API_BASE and the case converters live in `api-shared.js` (NOT a client
+// module) so server components can use them too — importing them from here
+// would hand the server a client reference that throws when called.
+// Re-exported for the many client modules that already import them from here.
+export { API_BASE, toSnake, toCamel } from "@/lib/api-shared";
+
+import { API_BASE, toSnake, toCamel } from "@/lib/api-shared";
 
 const AUTH_STORAGE_KEY = "hfm-admin-auth";
 
@@ -22,23 +27,6 @@ export function getToken() {
     return null;
   }
 }
-
-// --- case conversion --------------------------------------------------------
-const toSnakeKey = (k) => k.replace(/[A-Z]/g, (m) => "_" + m.toLowerCase());
-const toCamelKey = (k) => k.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());
-
-function convertKeys(value, keyFn) {
-  if (Array.isArray(value)) return value.map((v) => convertKeys(v, keyFn));
-  if (value && typeof value === "object" && value.constructor === Object) {
-    const out = {};
-    for (const [k, v] of Object.entries(value)) out[keyFn(k)] = convertKeys(v, keyFn);
-    return out;
-  }
-  return value;
-}
-
-export const toSnake = (obj) => convertKeys(obj, toSnakeKey);
-export const toCamel = (obj) => convertKeys(obj, toCamelKey);
 
 // --- core request -----------------------------------------------------------
 export class ApiError extends Error {

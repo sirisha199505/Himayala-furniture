@@ -47,11 +47,12 @@ export default function AdminDashboard() {
   { label: "Blog Posts", value: counts.blogs, icon: Newspaper, href: "/admin/blogs", trend: "+1 this month" }];
 
   // Derived from live analytics (no more hardcoded mock figures). Revenue is
-  // status-aware: `revenue` = all non-cancelled orders; delivered is realised.
+  // status-aware: `revenue` = net booked (cancelled deducted, unpaid checkout
+  // attempts excluded); `revenueDelivered` is the realised slice of it.
   const superStats = [
-  { label: "Booked Revenue", value: summary ? formatPrice(summary.revenue ?? 0) : "—", icon: IndianRupee, sub: "All orders except cancelled" },
-  { label: "Delivered Revenue", value: summary ? formatPrice(summary.revenueDelivered ?? 0) : "—", icon: TrendingUp, sub: `${summary?.ordersDelivered ?? 0} delivered` },
-  { label: "Orders", value: summary ? String(summary.orders ?? 0) : "—", icon: ShoppingCart, sub: `${summary?.ordersCancelled ?? 0} cancelled` },
+  { label: "Net Revenue", value: summary ? formatPrice(Number(summary.revenue ?? 0)) : "—", icon: IndianRupee, sub: "Cancelled & unpaid excluded" },
+  { label: "Delivered Revenue", value: summary ? formatPrice(Number(summary.revenueDelivered ?? 0)) : "—", icon: TrendingUp, sub: `${summary?.ordersDelivered ?? 0} delivered` },
+  { label: "Orders", value: summary ? String(summary.ordersValid ?? summary.orders ?? 0) : "—", icon: ShoppingCart, sub: `${summary?.ordersCancelled ?? 0} cancelled` },
   { label: "Customers", value: summary ? String(summary.customers ?? 0) : "—", icon: Users, sub: "Total" }];
 
   const recentLeads = (data.leads ?? []).slice(0, 5);

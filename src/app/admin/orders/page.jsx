@@ -11,6 +11,23 @@ const statusColor = {
   Cancelled: "bg-beige text-warmbrown"
 };
 
+// Payment state decides whether an order counts as revenue: 'created' and
+// 'failed' are abandoned Razorpay attempts that keep the default 'Processing'
+// status, so surfacing them here explains why they are missing from analytics.
+const PAYMENT_LABEL = {
+  paid: "Paid",
+  cod_pending: "COD due",
+  created: "Unpaid",
+  failed: "Payment failed"
+};
+
+const paymentColor = {
+  paid: "bg-success/10 text-success",
+  cod_pending: "bg-bronze/15 text-walnut",
+  created: "bg-beige text-warmbrown",
+  failed: "bg-brand/10 text-brand"
+};
+
 // Turn an order's line items into a readable product summary.
 function productSummary(r) {
   const items = r.lineItems || r.line_items || [];
@@ -50,6 +67,19 @@ export default function AdminOrders() {
               {r.status}
             </span>
 
+      },
+      {
+        key: "paymentStatus",
+        label: "Payment",
+        render: (r) => {
+          const ps = r.paymentStatus ?? r.payment_status;
+          if (!ps) return <span className="text-muted">—</span>;
+          return (
+            <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${paymentColor[ps] ?? "bg-beige text-warmbrown"}`}>
+                {PAYMENT_LABEL[ps] ?? ps}
+              </span>);
+
+        }
       },
       { key: "date", label: "Date" }]
       }

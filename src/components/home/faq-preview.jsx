@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, HelpCircle } from "lucide-react";
-import { faqs } from "@/data/faqs";
+import { getFaqs } from "@/lib/catalog";
 import { Container } from "@/components/layout/container";
 import { Reveal } from "@/components/motion/reveal";
 import {
@@ -11,7 +11,9 @@ import {
 "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 
-export function FaqPreview() {
+// Reads live FAQs so admin edits reach the homepage section, not just /faq.
+export async function FaqPreview() {
+  const faqs = await getFaqs();
   const top = faqs.slice(0, 5);
   return (
     <section className="py-16 sm:py-20">
@@ -47,7 +49,7 @@ export function FaqPreview() {
           <Reveal delay={0.1}>
             <Accordion type="single" collapsible className="space-y-3">
               {top.map((f) =>
-              <AccordionItem key={f.id} value={f.id}>
+              <AccordionItem key={f.id} value={String(f.id)}>
                   <AccordionTrigger>{f.question}</AccordionTrigger>
                   <AccordionContent>{f.answer}</AccordionContent>
                 </AccordionItem>

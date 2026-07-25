@@ -8,7 +8,11 @@
 // the CatalogProvider (which fetches the product list once) instead.
 // ---------------------------------------------------------------------------
 
-import { API_BASE, toCamel } from "@/lib/api";
+// ⚠️ Import from `api-shared`, never `@/lib/api` — that file is "use client",
+// and a Server Component calling a helper imported from it gets a client
+// reference that throws, which fetchPublic()'s catch turns into a silent
+// static-data fallback (i.e. admin edits stop appearing on the storefront).
+import { API_BASE, toCamel } from "@/lib/api-shared";
 import {
   products as STATIC_PRODUCTS } from
 "@/data/products";
@@ -42,14 +46,24 @@ async function fetchPublic(path, fallback, { timeout = DEFAULT_TIMEOUT } = {}) {
       // — we fall back to the static catalog in that case.
       signal: AbortSignal.timeout(timeout)
     });
-    if (!res.ok) return fallback;
+    if (!res.ok) return warnFallback(path, fallback, `HTTP ${res.status}`);
     const json = await res.json();
     const data = json?.data;
-    if (data == null || Array.isArray(data) && data.length === 0) return fallback;
+    if (data == null || Array.isArray(data) && data.length === 0) {
+      return warnFallback(path, fallback, "empty response");
+    }
     return toCamel(data);
-  } catch {
-    return fallback;
+  } catch (err) {
+    return warnFallback(path, fallback, err?.message || String(err));
   }
+}
+
+// Falling back to `src/data/*` means the storefront is serving content the admin
+// console can no longer change, so make it loud in the server logs instead of
+// failing silently — a silent fallback hid a render-time bug for over a week.
+function warnFallback(path, fallback, reason) {
+  console.warn(`[catalog] /public/${path} unavailable (${reason}) — serving static fallback`);
+  return fallback;
 }
 
 // --- Products ---------------------------------------------------------------

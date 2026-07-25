@@ -1,30 +1,66 @@
 "use client";
 
 import * as React from "react";
-import { Minus, Plus, Check, Loader2, Search } from "lucide-react";
+import { Minus, Plus, Check, Loader2, Search, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
 import { useAdminData } from "@/store/admin-data";
 import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
+const LOW_STOCK_THRESHOLD = 8;
+
+// Stock status shown to the operations team. Note the storefront labels the
+// zero-stock case "Made to Order" (it still takes enquiries); in here it is
+// called "Out of Stock" because that is what needs restocking.
 function statusOf(stock, inStock) {
-  if (!inStock || stock <= 0) return "Made to Order";
-  return stock < 8 ? "Low Stock" : "In Stock";
+  if (!inStock || stock <= 0) return "Out of Stock";
+  return stock < LOW_STOCK_THRESHOLD ? "Low Stock" : "In Stock";
 }
 
-const STATUS_ORDER = ["In Stock", "Low Stock", "Made to Order"];
+// Most-urgent first, which is also the sort order used by the Status column.
+const STATUS_ORDER = ["Out of Stock", "Low Stock", "In Stock"];
 
 const color = {
   "In Stock": "bg-success/10 text-success",
   "Low Stock": "bg-amber-100 text-amber-700",
-  "Made to Order": "bg-beige text-warmbrown"
+  "Out of Stock": "bg-beige text-warmbrown"
 };
+
+// Numeric sort keys. Ascending "status" therefore means most-urgent first.
+function sortValue(product, key) {
+  const units = Math.max(0, Number(product.stock ?? 0));
+  if (key === "units") return units;
+  return STATUS_ORDER.indexOf(statusOf(units, product.inStock));
+}
+
+function SortHeader({ label, sortKey, sort, onSort }) {
+  const active = sort?.key === sortKey;
+  const Icon = !active ? ArrowUpDown : sort.dir === "asc" ? ArrowUp : ArrowDown;
+  return (
+    <th className="px-5 py-3 font-semibold">
+      <button
+        type="button"
+        onClick={() => onSort(sortKey)}
+        aria-label={`Sort by ${label}`}
+        className={cn(
+          "inline-flex items-center gap-1.5 uppercase tracking-wider transition-colors hover:text-brand",
+          active ? "text-brand" : "text-muted"
+        )}>
+
+        {label}
+        <Icon size={13} />
+      </button>
+    </th>);
+
+}
 
 export default function AdminInventory() {
   const mounted = useMounted();
   const { data, load, update, loading, error } = useAdminData();
   const [statusFilter, setStatusFilter] = React.useState("All");
   const [search, setSearch] = React.useState("");
+  // null = keep the order the API returned; otherwise sort by column + direction.
+  const [sort, setSort] = React.useState(null);
 
   React.useEffect(() => {
     if (mounted) load("products");
@@ -52,12 +88,31 @@ export default function AdminInventory() {
     return true;
   });
 
+  // Sorting is applied after filtering so the chips and the column sort compose.
+  const rows = sort ?
+  [...filtered].sort((a, b) => {
+    const diff = sortValue(a, sort.key) - sortValue(b, sort.key);
+    return sort.dir === "asc" ? diff : -diff;
+  }) :
+  filtered;
+
+  function toggleSort(key) {
+    setSort((s) =>
+    s?.key !== key ?
+    { key, dir: "asc" } :
+    s.dir === "asc" ? { key, dir: "desc" } : null
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-3xl font-bold text-charcoal">Inventory</h1>
         <p className="mt-1 text-warmbrown/70">
-          Update the number of units in stock for each product.
+          Update the number of units in stock for each product. Filter by stock
+          status below, or sort by the Units and Status columns. Under{" "}
+          {LOW_STOCK_THRESHOLD} units counts as Low Stock; zero units shows on
+          the storefront as “Made to Order”.
         </p>
       </div>
 
@@ -108,16 +163,16 @@ export default function AdminInventory() {
               <tr className="border-b border-border text-left text-xs uppercase tracking-wider text-muted">
                 <th className="px-5 py-3 font-semibold">Product</th>
                 <th className="px-5 py-3 font-semibold">Category</th>
-                <th className="px-5 py-3 font-semibold">Units</th>
-                <th className="px-5 py-3 font-semibold">Status</th>
+                <SortHeader label="Units" sortKey="units" sort={sort} onSort={toggleSort} />
+                <SortHeader label="Status" sortKey="status" sort={sort} onSort={toggleSort} />
                 <th className="px-5 py-3 text-right font-semibold">Save</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {filtered.map((p) =>
+              {rows.map((p) =>
               <InventoryRow key={p.id} product={p} update={update} />
               )}
-              {filtered.length === 0 &&
+              {rows.length === 0 &&
               <tr>
                   <td colSpan={5} className="px-5 py-12 text-center text-muted">
                     {loading?.products ?
