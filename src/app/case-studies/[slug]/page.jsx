@@ -87,7 +87,10 @@ export default async function CaseStudyPage({
         </Container>
       </section>
 
-      {/* Stats */}
+      {/* Stats — hidden when there are none. Rendering the band unconditionally
+          left case studies created from the admin (which had no way to set
+          figures) showing an empty bordered strip. */}
+      {cs.stats?.length > 0 &&
       <div className="border-b border-border bg-surface">
         <Container>
           <div className="grid grid-cols-2 divide-x divide-border lg:grid-cols-4">
@@ -102,6 +105,7 @@ export default async function CaseStudyPage({
           </div>
         </Container>
       </div>
+      }
 
       <Container className="py-14">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-3">
@@ -109,6 +113,7 @@ export default async function CaseStudyPage({
             <Block icon={<Target size={22} />} title="Client Requirement">
               <p>{cs.requirement}</p>
             </Block>
+            {cs.challenges?.length > 0 &&
             <Block icon={<AlertTriangle size={22} />} title="Challenges">
               <ul className="space-y-2">
                 {cs.challenges.map((c) =>
@@ -119,6 +124,7 @@ export default async function CaseStudyPage({
                 )}
               </ul>
             </Block>
+            }
             <Block icon={<Lightbulb size={22} />} title="Our Solution">
               <p>{cs.solution}</p>
             </Block>
@@ -126,7 +132,8 @@ export default async function CaseStudyPage({
               <p>{cs.outcome}</p>
             </Block>
 
-            {/* Gallery */}
+            {/* Gallery — same reason as the stats band above. */}
+            {cs.gallery?.length > 0 &&
             <div>
               <h2 className="mb-5 font-display text-2xl font-semibold text-charcoal">
                 Project Gallery
@@ -148,11 +155,13 @@ export default async function CaseStudyPage({
                 )}
               </div>
             </div>
+            }
           </article>
 
           {/* Sidebar */}
           <aside className="lg:col-span-1">
             <div className="lg:sticky lg:top-28 space-y-5">
+              {cs.furnitureUsed?.length > 0 &&
               <div className="rounded-3xl border border-border bg-surface p-6">
                 <h3 className="font-display text-lg font-semibold text-charcoal">
                   Furniture Used
@@ -169,6 +178,7 @@ export default async function CaseStudyPage({
                   )}
                 </ul>
               </div>
+              }
               <div className="rounded-3xl bg-charcoal p-6 text-white">
                 <h3 className="font-display text-lg font-semibold">
                   Start your project
