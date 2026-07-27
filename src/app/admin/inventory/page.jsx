@@ -7,6 +7,8 @@ import { useCan } from "@/store/admin-auth";
 import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
 import { exportEntity } from "@/lib/api";
+import { PageHeading } from "@/components/admin/page-heading";
+import { StatusPill } from "@/components/admin/status-pill";
 import { Button } from "@/components/ui/button";
 
 const LOW_STOCK_THRESHOLD = 8;
@@ -39,7 +41,7 @@ function SortHeader({ label, sortKey, sort, onSort }) {
   const active = sort?.key === sortKey;
   const Icon = !active ? ArrowUpDown : sort.dir === "asc" ? ArrowUp : ArrowDown;
   return (
-    <th className="px-5 py-3 font-semibold">
+    <th className="px-4 py-3 font-semibold">
       <button
         type="button"
         onClick={() => onSort(sortKey)}
@@ -129,26 +131,16 @@ export default function AdminInventory() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-3xl font-bold text-charcoal">Inventory</h1>
-          <p className="mt-1 text-warmbrown/70">
-            {mayEdit ? "Update the number of units in stock for each product." : "Stock levels across the catalogue."}{" "}
-            Filter by stock status below, or sort by the Units and Status columns.
-            Under {LOW_STOCK_THRESHOLD} units counts as Low Stock; zero units shows
-            on the storefront as “Made to Order”.
-          </p>
-        </div>
-        {mayExport &&
-        <button
-          onClick={onExport}
-          disabled={exporting}
-          className="flex shrink-0 items-center gap-1.5 rounded-full border border-border px-3 py-2 text-sm font-medium text-muted hover:border-brand hover:text-brand disabled:opacity-50">
+      <PageHeading
+        title="Inventory"
+        description={`${mayEdit ? "Update the units in stock for each product." : "Stock levels across the catalogue."} Under ${LOW_STOCK_THRESHOLD} units counts as Low Stock; zero shows on the storefront as “Made to Order”.`}
+        actions={
+        mayExport &&
+        <Button variant="outline" size="sm" onClick={onExport} disabled={exporting}>
+              <Download size={15} /> {exporting ? "Exporting…" : "Export CSV"}
+            </Button>
 
-            <Download size={15} /> {exporting ? "Exporting…" : "Export CSV"}
-          </button>
-        }
-      </div>
+        } />
 
       {(error || exportError) &&
       <div className="rounded-xl border border-brand/30 bg-brand/5 px-4 py-3 text-sm text-brand">
@@ -195,11 +187,11 @@ export default function AdminInventory() {
           <table className="w-full min-w-[640px] text-sm">
             <thead>
               <tr className="border-b border-border text-left text-xs uppercase tracking-wider text-muted">
-                <th className="px-5 py-3 font-semibold">Product</th>
-                <th className="px-5 py-3 font-semibold">Category</th>
+                <th className="px-4 py-3 font-semibold">Product</th>
+                <th className="px-4 py-3 font-semibold">Category</th>
                 <SortHeader label="Units" sortKey="units" sort={sort} onSort={toggleSort} />
                 <SortHeader label="Status" sortKey="status" sort={sort} onSort={toggleSort} />
-                <th className="px-5 py-3 text-right font-semibold">{mayEdit ? "Save" : ""}</th>
+                <th className="px-4 py-3 text-right font-semibold">{mayEdit ? "Save" : ""}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -257,9 +249,9 @@ function InventoryRow({ product, update, mayEdit }) {
 
   return (
     <tr className="hover:bg-beige/40">
-      <td className="px-5 py-3 font-medium text-charcoal">{String(product.name)}</td>
-      <td className="px-5 py-3 text-warmbrown">{String(product.category ?? "—")}</td>
-      <td className="px-5 py-3">
+      <td className="px-4 py-3 font-medium text-charcoal">{String(product.name)}</td>
+      <td className="px-4 py-3 text-warmbrown">{String(product.category ?? "—")}</td>
+      <td className="px-4 py-3">
         {mayEdit ?
         <div className="inline-flex items-center gap-1.5">
           <button
@@ -290,12 +282,10 @@ function InventoryRow({ product, update, mayEdit }) {
         <span className="tabular-nums text-charcoal">{units}</span>
         }
       </td>
-      <td className="px-5 py-3">
-        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${color[status]}`}>
-          {status}
-        </span>
+      <td className="px-4 py-3">
+        <StatusPill className={color[status]}>{status}</StatusPill>
       </td>
-      <td className="px-5 py-3 text-right">
+      <td className="px-4 py-3 text-right">
         {!mayEdit ?
         <span className="inline-flex items-center gap-1.5 text-xs text-muted" title="Your role can view stock but not change it">
             <Eye size={13} /> View only

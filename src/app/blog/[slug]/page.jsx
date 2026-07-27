@@ -119,6 +119,7 @@ export default async function BlogPostPage({
             <Prose content={post.content} />
           </div>
 
+          {post.tags?.length > 0 &&
           <div className="mt-8 flex flex-wrap gap-2">
             {post.tags.map((t) =>
             <span
@@ -129,6 +130,7 @@ export default async function BlogPostPage({
               </span>
             )}
           </div>
+          }
         </article>
 
         {/* More articles */}

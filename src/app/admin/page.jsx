@@ -11,11 +11,20 @@ import { useAdminAuth, useCan } from "@/store/admin-auth";
 import { useMounted } from "@/lib/use-mounted";
 import { getAnalytics } from "@/lib/api";
 import { BusinessOverview } from "@/components/admin/business-overview";
+import { PageHeading } from "@/components/admin/page-heading";
+import { StatusPill } from "@/components/admin/status-pill";
 
 // Tiles are keyed by the module that feeds them, so the dashboard shows a role
 // only the figures it is allowed to see — and, just as importantly, only
 // fetches those. Requesting a module the role lacks would 403 and paint an
 // error banner over an otherwise working page.
+const LEAD_STATUS_COLOR = {
+  New: "bg-brand/10 text-brand",
+  Contacted: "bg-bronze/15 text-walnut",
+  Quoted: "bg-amber-100 text-amber-700",
+  Won: "bg-success/10 text-success"
+};
+
 const TILE_MODULES = {
   products: "products",
   gallery: "gallery",
@@ -90,15 +99,10 @@ export default function AdminDashboard() {
   const recentLeads = can("leads") ? (data.leads ?? []).slice(0, 5) : [];
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="font-display text-3xl font-bold text-charcoal">
-          Welcome back, {user?.name?.split(" ")[0] ?? "there"} 👋
-        </h1>
-        <p className="mt-1 text-warmbrown/70">
-          Here's what's happening with Himalayan Furniture Mart today.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeading
+        title={`Welcome back, ${user?.name?.split(" ")[0] ?? "there"} 👋`}
+        description="Here's what's happening with Himalayan Furniture Mart today." />
 
       {/* Content stats */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
@@ -143,23 +147,23 @@ export default function AdminDashboard() {
           <table className="w-full min-w-[560px] text-sm">
             <thead>
               <tr className="text-left text-xs uppercase tracking-wider text-muted">
-                <th className="px-5 py-3 font-semibold">Lead</th>
-                <th className="px-5 py-3 font-semibold">Product</th>
-                <th className="px-5 py-3 font-semibold">City</th>
-                <th className="px-5 py-3 font-semibold">Status</th>
-                <th className="px-5 py-3 font-semibold">Date</th>
+                <th className="px-4 py-3 font-semibold">Lead</th>
+                <th className="px-4 py-3 font-semibold">Product</th>
+                <th className="px-4 py-3 font-semibold">City</th>
+                <th className="px-4 py-3 font-semibold">Status</th>
+                <th className="px-4 py-3 font-semibold">Date</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {recentLeads.map((l) =>
               <tr key={l.id} className="hover:bg-beige/40">
-                  <td className="px-5 py-3 font-medium text-charcoal">{l.name}</td>
-                  <td className="px-5 py-3 text-warmbrown">{l.product}</td>
-                  <td className="px-5 py-3 text-warmbrown">{l.city}</td>
-                  <td className="px-5 py-3">
-                    <StatusPill status={l.status} />
+                  <td className="px-4 py-3 font-medium text-charcoal">{l.name}</td>
+                  <td className="px-4 py-3 text-warmbrown">{l.product}</td>
+                  <td className="px-4 py-3 text-warmbrown">{l.city}</td>
+                  <td className="px-4 py-3">
+                    <StatusPill className={LEAD_STATUS_COLOR[l.status]}>{l.status}</StatusPill>
                   </td>
-                  <td className="px-5 py-3 text-muted">{l.date}</td>
+                  <td className="px-4 py-3 text-muted">{l.date}</td>
                 </tr>
               )}
             </tbody>
@@ -171,16 +175,3 @@ export default function AdminDashboard() {
 
 }
 
-function StatusPill({ status }) {
-  const map = {
-    New: "bg-brand/10 text-brand",
-    Contacted: "bg-bronze/15 text-walnut",
-    Quoted: "bg-amber-100 text-amber-700",
-    Won: "bg-success/10 text-success"
-  };
-  return (
-    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${map[status] ?? "bg-beige text-warmbrown"}`}>
-      {status}
-    </span>);
-
-}

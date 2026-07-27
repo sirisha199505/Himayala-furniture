@@ -7,6 +7,7 @@ import { useCan } from "@/store/admin-auth";
 import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
 import { ENTITY_MODULE, exportEntity } from "@/lib/api";
+import { PageHeading } from "@/components/admin/page-heading";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -113,37 +114,41 @@ export function EntityManager({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-3xl font-bold text-charcoal">{title}</h1>
-          {description && <p className="mt-1 text-warmbrown/70">{description}</p>}
-        </div>
-        <div className="flex gap-2">
-          <button
+      <PageHeading
+        title={title}
+        description={description}
+        actions={
+        <>
+            {/* Design-system buttons rather than the hand-rolled pills these
+                were: same shape, but one place decides how they look. */}
+            <Button
+            variant="outline"
+            size="sm"
             onClick={() => reset(entity)}
-            className="flex items-center gap-1.5 rounded-full border border-border px-3 py-2 text-sm font-medium text-muted hover:border-brand hover:text-brand disabled:opacity-50"
             disabled={isLoading}
             title="Reload from server">
 
-            <RotateCcw size={15} className={isLoading ? "animate-spin" : ""} /> Refresh
-          </button>
-          {mayExport &&
-          <button
+              <RotateCcw size={15} className={isLoading ? "animate-spin" : ""} /> Refresh
+            </Button>
+            {mayExport &&
+          <Button
+            variant="outline"
+            size="sm"
             onClick={onExport}
             disabled={exporting}
-            className="flex items-center gap-1.5 rounded-full border border-border px-3 py-2 text-sm font-medium text-muted hover:border-brand hover:text-brand disabled:opacity-50"
-            title={`Download all ${title.toLowerCase()} as CSV`}>
+            title={`Download ${title.toLowerCase()} as CSV`}>
 
-            <Download size={15} /> {exporting ? "Exporting…" : "Export CSV"}
-          </button>
+                <Download size={15} /> {exporting ? "Exporting…" : "Export CSV"}
+              </Button>
           }
-          {mayCreate &&
-          <Button onClick={() => setCreating(true)}>
-            <Plus size={18} /> Add {singular}
-          </Button>
+            {mayCreate &&
+          <Button size="sm" onClick={() => setCreating(true)}>
+                <Plus size={16} /> Add {singular}
+              </Button>
           }
-        </div>
-      </div>
+          </>
+        } />
+
 
       {toolbar}
 

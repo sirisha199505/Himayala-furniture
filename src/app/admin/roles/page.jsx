@@ -6,6 +6,7 @@ import { useAdminData } from "@/store/admin-data";
 import { useCan } from "@/store/admin-auth";
 import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
+import { PageHeading } from "@/components/admin/page-heading";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { PermissionMatrix, usePermissionCatalog } from "@/components/admin/permission-matrix";
@@ -81,20 +82,16 @@ export default function AdminRoles() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-3xl font-bold text-charcoal">Roles &amp; Permissions</h1>
-          <p className="mt-1 text-warmbrown/70">
-            Choose a role, then tick the modules and actions it may use. Changes
-            apply to everyone holding that role on their next page load.
-          </p>
-        </div>
-        {mayCreate &&
-        <Button onClick={() => setCreating(true)}>
-            <Plus size={18} /> Add Role
-          </Button>
-        }
-      </div>
+      <PageHeading
+        title="Roles & Permissions"
+        description="Choose a role, then tick the modules and actions it may use. Changes apply to everyone holding that role on their next page load."
+        actions={
+        mayCreate &&
+        <Button size="sm" onClick={() => setCreating(true)}>
+              <Plus size={16} /> Add Role
+            </Button>
+
+        } />
 
       {(error || catalogError) &&
       <div className="rounded-xl border border-brand/30 bg-brand/5 px-4 py-3 text-sm text-brand">
@@ -165,12 +162,9 @@ export default function AdminRoles() {
                   </p>
                 </div>
                 {mayDelete && !selected.system &&
-              <button
-                onClick={() => setConfirmDelete(selected)}
-                className="flex items-center gap-1.5 rounded-full border border-border px-3 py-2 text-sm font-medium text-muted hover:border-brand hover:text-brand">
-
+              <Button variant="outline" size="sm" onClick={() => setConfirmDelete(selected)}>
                     <Trash2 size={15} /> Delete role
-                  </button>
+                  </Button>
               }
               </div>
 

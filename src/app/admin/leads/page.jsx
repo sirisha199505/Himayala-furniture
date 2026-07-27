@@ -1,6 +1,7 @@
 "use client";
 
 import { EntityManager } from "@/components/admin/entity-manager";
+import { StatusPill } from "@/components/admin/status-pill";
 
 export default function AdminLeads() {
   return (
@@ -34,9 +35,7 @@ export default function AdminLeads() {
           };
           const s = String(r.status);
           return (
-            <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${map[s] ?? "bg-beige text-warmbrown"}`}>
-                {s}
-              </span>);
+            <StatusPill className={map[s]}>{s}</StatusPill>);
 
         }
       },

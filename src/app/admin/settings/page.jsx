@@ -6,6 +6,7 @@ import { SITE } from "@/lib/site";
 import { getSettings, saveSettings } from "@/lib/api";
 import { useCan } from "@/store/admin-auth";
 import { useMounted } from "@/lib/use-mounted";
+import { PageHeading } from "@/components/admin/page-heading";
 import { Button } from "@/components/ui/button";
 
 // Falls back to the site constants until a value has been saved to the backend.
@@ -103,12 +104,9 @@ export default function AdminSettings() {
 
   return (
     <div className="max-w-2xl space-y-6">
-      <div>
-        <h1 className="font-display text-3xl font-bold text-charcoal">Settings</h1>
-        <p className="mt-1 text-warmbrown/70">
-          Manage your store's general settings. Available to Super Admin and Admin only.
-        </p>
-      </div>
+      <PageHeading
+        title="Settings"
+        description="Manage your store's general settings. Available to Super Admin and Admin only." />
 
       {error &&
       <div className="rounded-xl border border-brand/30 bg-brand/5 px-4 py-3 text-sm text-brand">{error}</div>

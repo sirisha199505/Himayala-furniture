@@ -74,7 +74,11 @@ export default async function CaseStudiesPage() {
                   <p className="mt-3 text-pretty leading-relaxed text-warmbrown/80">
                     {cs.summary}
                   </p>
-                  <div className="mt-6 grid grid-cols-4 gap-3">
+                  {/* 2-up on a phone: four columns of "140 sq ft / Area" inside
+                      a card was unreadable at that width. Hidden entirely when
+                      a case study has no figures, which otherwise left a gap. */}
+                  {cs.stats?.length > 0 &&
+                  <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {cs.stats.map((s) =>
                   <div key={s.label}>
                         <div className="font-display text-lg font-bold text-brand">
@@ -84,6 +88,7 @@ export default async function CaseStudiesPage() {
                       </div>
                   )}
                   </div>
+                  }
                   <span className="mt-6 inline-flex items-center gap-2 font-semibold text-brand transition-all group-hover:gap-3">
                     Read case study <ArrowRight size={18} />
                   </span>
