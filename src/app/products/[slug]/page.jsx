@@ -107,11 +107,14 @@ export default async function ProductPage({
       </Container>
 
       <Container className="pb-16">
-        <ProductMediaProvider imageCount={product.images?.length || 1}>
+        <ProductMediaProvider>
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-14">
           {/* Gallery */}
           <div className="lg:sticky lg:top-28 lg:self-start">
-            <ProductGallery images={product.images} name={product.name} />
+            <ProductGallery
+              images={product.images}
+              colors={product.colors}
+              name={product.name} />
           </div>
 
           {/* Info */}

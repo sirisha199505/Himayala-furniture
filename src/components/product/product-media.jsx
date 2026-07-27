@@ -2,19 +2,21 @@
 
 import * as React from "react";
 
-// Shares the active gallery image between the gallery and the finish selector,
-// which live in different columns of the product layout. Selecting a finish
-// switches the gallery to the matching image so the chosen colour is "viewed".
+// Shares the currently displayed product photo between the gallery and the
+// finish selector, which live in different columns of the product layout.
+//
+// One piece of state — the src on screen — rather than an index plus an
+// override. With two, the thumbnail strip tracked the index while the main
+// image tracked the override, so selecting a finish changed the big picture and
+// left the thumbnail showing the previous colour.
 const ProductMediaContext = React.createContext(null);
 
-export function ProductMediaProvider({ imageCount = 1, children }) {
-  const [active, setActive] = React.useState(0);
-  // A finish can point at its own photo that may not live in the gallery array;
-  // when set, the gallery shows this instead of images[active].
-  const [overrideSrc, setOverrideSrc] = React.useState(null);
+export function ProductMediaProvider({ children }) {
+  // null = "whatever the gallery considers its first image".
+  const [currentSrc, setCurrentSrc] = React.useState(null);
   const value = React.useMemo(
-    () => ({ active, setActive, imageCount, overrideSrc, setOverrideSrc }),
-    [active, imageCount, overrideSrc]
+    () => ({ currentSrc, setCurrentSrc }),
+    [currentSrc]
   );
   return (
     <ProductMediaContext.Provider value={value}>
@@ -27,11 +29,7 @@ export function ProductMediaProvider({ imageCount = 1, children }) {
 // gallery still works on its own.
 export function useProductMedia() {
   const ctx = React.useContext(ProductMediaContext);
-  const [localActive, setLocalActive] = React.useState(0);
-  const [localOverride, setLocalOverride] = React.useState(null);
+  const [localSrc, setLocalSrc] = React.useState(null);
   if (ctx) return ctx;
-  return {
-    active: localActive, setActive: setLocalActive, imageCount: 1,
-    overrideSrc: localOverride, setOverrideSrc: setLocalOverride
-  };
+  return { currentSrc: localSrc, setCurrentSrc: setLocalSrc };
 }

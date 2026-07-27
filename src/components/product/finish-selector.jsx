@@ -6,8 +6,18 @@ import { cn } from "@/lib/utils";
 import { useProductMedia } from "@/components/product/product-media";
 
 export function FinishSelector({ colors = [] }) {
-  const { setOverrideSrc } = useProductMedia();
+  const { currentSrc, setCurrentSrc } = useProductMedia();
   const [selected, setSelected] = React.useState(0);
+
+  // Choosing a finish's photo from the thumbnail strip selects that swatch too,
+  // so the two controls can't disagree about which colour you're looking at.
+  // This only reacts to the photo changing — clicking a finish that has no
+  // photo of its own still selects it, because nothing here fires.
+  React.useEffect(() => {
+    if (!currentSrc) return;
+    const owner = colors.findIndex((c) => c?.image && c.image === currentSrc);
+    if (owner >= 0) setSelected(owner);
+  }, [currentSrc, colors]);
 
   if (!colors.length) return null;
 
@@ -24,7 +34,9 @@ export function FinishSelector({ colors = [] }) {
   function choose(i) {
     setSelected(i);
     const img = colors[i]?.image;
-    setOverrideSrc?.(img || null);
+    // A finish with no photo of its own leaves the picture alone rather than
+    // swapping in an unrelated one — see the note above.
+    if (img) setCurrentSrc?.(img);
   }
 
   return (

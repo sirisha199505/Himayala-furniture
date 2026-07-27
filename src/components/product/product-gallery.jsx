@@ -42,17 +42,29 @@ function SmartImage({ src, alt, className, sizes, priority, style }) {
 
 export function ProductGallery({
   images,
-  name
+  name,
+  // Finish photos belong in the strip too. They're stored on the finish, not in
+  // `images`, so without this the thumbnails showed only the default colourway
+  // — selecting "navy blue" changed the main photo while the one thumbnail
+  // underneath it still showed the pink chair.
+  colors
 
 }) {
-  const { active, setActive, overrideSrc, setOverrideSrc } = useProductMedia();
+  const { currentSrc, setCurrentSrc } = useProductMedia();
   const [zoom, setZoom] = React.useState(false);
   const [pos, setPos] = React.useState({ x: 50, y: 50 });
 
-  const pics = Array.isArray(images) ? images.filter(Boolean) : [];
-  // A selected finish can override the shown image; a thumbnail click clears it.
-  const current = overrideSrc ?? pics[active] ?? pics[0];
-  const selectThumb = (i) => {setOverrideSrc?.(null);setActive(i);};
+  const pics = React.useMemo(() => {
+    const gallery = Array.isArray(images) ? images.filter(Boolean) : [];
+    const finishes = (Array.isArray(colors) ? colors : []).
+    map((c) => c?.image).
+    filter(Boolean);
+    // A finish photo that's already in the gallery shouldn't appear twice.
+    return [...gallery, ...finishes.filter((src) => !gallery.includes(src))];
+  }, [images, colors]);
+
+  const current = currentSrc ?? pics[0];
+  const selectThumb = (src) => setCurrentSrc?.(src);
 
   const onMove = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -81,12 +93,13 @@ export function ProductGallery({
         {pics.map((src, i) =>
         <button
           key={i}
-          onMouseEnter={() => selectThumb(i)}
-          onClick={() => selectThumb(i)}
+          onMouseEnter={() => selectThumb(src)}
+          onClick={() => selectThumb(src)}
           aria-label={`View image ${i + 1}`}
+          aria-current={src === current}
           className={cn(
             "relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition-all sm:h-20 sm:w-20",
-            active === i ?
+            src === current ?
             "border-brand" :
             "border-transparent opacity-70 hover:opacity-100"
           )}>
