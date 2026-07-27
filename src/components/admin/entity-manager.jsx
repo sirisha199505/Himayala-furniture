@@ -401,8 +401,8 @@ function EntityForm({
         raw.map((c) => ({ name: c?.name ?? "", hex: c?.hex ?? "#8a6d3b", image: c?.image ?? "" })) :
         [];
       } else
-      if (f.type === "stats") {
-        // Headline figures: [{ label, value }, …].
+      if (f.type === "stats" || f.type === "specs") {
+        // Label/value rows: [{ label, value }, …].
         init[f.name] = Array.isArray(raw) ?
         raw.map((s) => ({ label: s?.label ?? "", value: s?.value ?? "" })) :
         [];
@@ -500,9 +500,9 @@ function EntityForm({
       out[f.name] = v === true;else
       if (f.type === "gallery")
       out[f.name] = (Array.isArray(v) ? v : []).filter(Boolean);else
-      if (f.type === "stats")
-      // Drop half-filled rows: a figure with no caption (or the reverse) would
-      // render as a blank column on the site.
+      if (f.type === "stats" || f.type === "specs")
+      // Drop half-filled rows: a value with no label (or the reverse) would
+      // render as a blank cell on the site.
       out[f.name] = (Array.isArray(v) ? v : []).
       map((s) => ({
         label: String(s?.label ?? "").trim(),
@@ -615,10 +615,24 @@ function EntityForm({
               value={Array.isArray(values[f.name]) ? values[f.name] : []}
               onChange={(arr) => set(f.name, arr)} /> :
             f.type === "stats" ?
-            <StatsField
+            <PairsField
               value={Array.isArray(values[f.name]) ? values[f.name] : []}
               onChange={(arr) => set(f.name, arr)}
-              max={f.max ?? 4} /> :
+              max={f.max ?? 4}
+              first="value" second="label"
+              firstLabel="Figure" secondLabel="Caption"
+              preview
+              addLabel="Add figure"
+              help="Short, concrete numbers work best: an area, a timeline, a percentage gained, a rating. Half-filled rows are dropped when you save." /> :
+            f.type === "specs" ?
+            <PairsField
+              value={Array.isArray(values[f.name]) ? values[f.name] : []}
+              onChange={(arr) => set(f.name, arr)}
+              max={f.max ?? 12}
+              first="label" second="value"
+              firstLabel="Specification" secondLabel="Detail"
+              addLabel="Add specification"
+              help="Appears in the Specifications table on the product page, in this order. Half-filled rows are dropped when you save." /> :
             f.type === "colors" ?
             <ColorsField
               value={Array.isArray(values[f.name]) ? values[f.name] : []}
@@ -817,13 +831,31 @@ function GalleryField({ value = [], onChange }) {
 
 }
 
-// Editor for the headline figures shown as a row of big numbers — on a case
-// study that's the "140 sq ft / 4 weeks / +40% / 5.0 out of 5" strip under the
-// hero. Value is the large text, Label the caption beneath it.
+// Editor for a list of { label, value } rows. Two screens need one:
+//   • case-study Key Figures — the "140 sq ft / 4 weeks / +40%" strip, where
+//     the value is the headline and the label its caption (so value comes
+//     first, and a preview of the strip is worth showing);
+//   • product Specifications — a plain label→value table, read left to right.
 //
-// Capped (4 by default) because the strip renders as a single divided row; a
-// fifth entry wraps onto its own line with a stray divider.
-function StatsField({ value = [], onChange, max = 4 }) {
+// `first`/`second` decide which key leads, so the editor reads in the same
+// order as the thing it produces.
+function PairsField({
+  value = [],
+  onChange,
+  max = 4,
+  first = "value",
+  second = "label",
+  firstLabel = "Figure",
+  secondLabel = "Caption",
+  preview = false,
+  addLabel = "Add row",
+  help
+}) {
+  const PLACEHOLDER = {
+    Figure: "140 sq ft", Caption: "Area",
+    Specification: "Primary Material", Detail: "Engineered Wood, Laminate"
+  };
+
   function update(i, patch) {
     onChange(value.map((s, idx) => idx === i ? { ...s, ...patch } : s));
   }
@@ -839,8 +871,8 @@ function StatsField({ value = [], onChange, max = 4 }) {
       {value.length > 0 &&
       <div className="rounded-2xl border border-border bg-ivory/60 p-3">
           <div className="grid grid-cols-[1fr_1fr_auto] gap-2 pb-1 text-xs font-semibold uppercase tracking-wider text-muted">
-            <span>Figure</span>
-            <span>Caption</span>
+            <span>{firstLabel}</span>
+            <span>{secondLabel}</span>
             <span className="w-9" />
           </div>
           <div className="space-y-2">
@@ -848,24 +880,24 @@ function StatsField({ value = [], onChange, max = 4 }) {
           <div key={i} className="grid grid-cols-[1fr_1fr_auto] items-center gap-2">
                 <input
               type="text"
-              value={s.value ?? ""}
-              onChange={(e) => update(i, { value: e.target.value })}
-              placeholder="140 sq ft"
-              aria-label={`Figure ${i + 1}`}
+              value={s[first] ?? ""}
+              onChange={(e) => update(i, { [first]: e.target.value })}
+              placeholder={PLACEHOLDER[firstLabel]}
+              aria-label={`${firstLabel} ${i + 1}`}
               className="w-full rounded-xl border border-border bg-ivory px-4 py-2.5 text-sm outline-none focus:border-brand" />
 
                 <input
               type="text"
-              value={s.label ?? ""}
-              onChange={(e) => update(i, { label: e.target.value })}
-              placeholder="Area"
-              aria-label={`Caption ${i + 1}`}
+              value={s[second] ?? ""}
+              onChange={(e) => update(i, { [second]: e.target.value })}
+              placeholder={PLACEHOLDER[secondLabel]}
+              aria-label={`${secondLabel} ${i + 1}`}
               className="w-full rounded-xl border border-border bg-ivory px-4 py-2.5 text-sm outline-none focus:border-brand" />
 
                 <button
               type="button"
               onClick={() => removeAt(i)}
-              aria-label={`Remove figure ${i + 1}`}
+              aria-label={`Remove row ${i + 1}`}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-charcoal/70 text-white hover:bg-brand">
 
                   <X size={14} />
@@ -875,7 +907,7 @@ function StatsField({ value = [], onChange, max = 4 }) {
           </div>
 
           {/* Mirrors how the strip actually renders on the page. */}
-          {value.some((s) => s.value || s.label) &&
+          {preview && value.some((s) => s.value || s.label) &&
         <div className="mt-4 rounded-xl border border-border bg-surface">
               <div className="grid grid-cols-2 divide-x divide-border lg:grid-cols-4">
                 {value.filter((s) => s.value || s.label).map((s, i) =>
@@ -893,18 +925,15 @@ function StatsField({ value = [], onChange, max = 4 }) {
       }
 
       {value.length < max ?
-      <Button type="button" variant="outline" onClick={add}>
-          <Plus size={16} /> Add figure
+      <Button type="button" variant="outline" size="sm" onClick={add}>
+          <Plus size={16} /> {addLabel}
         </Button> :
 
       <p className="text-xs text-muted">
-          Maximum of {max} figures — remove one to add another.
+          Maximum of {max} rows — remove one to add another.
         </p>
       }
-      <p className="text-xs text-muted">
-        Short, concrete numbers work best: an area, a timeline, a percentage
-        gained, a rating. Rows left half-filled are dropped when you save.
-      </p>
+      {help && <p className="text-xs text-muted">{help}</p>}
     </div>);
 
 }

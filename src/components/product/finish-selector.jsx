@@ -6,29 +6,26 @@ import { cn } from "@/lib/utils";
 import { useProductMedia } from "@/components/product/product-media";
 
 export function FinishSelector({ colors = [] }) {
-  const { active, setActive, imageCount, setOverrideSrc } = useProductMedia();
+  const { setOverrideSrc } = useProductMedia();
   const [selected, setSelected] = React.useState(0);
 
   if (!colors.length) return null;
 
-  // Prefer a finish's own photo when the admin has set one; otherwise fall back
-  // to mapping the finish to the gallery image at the same index (clamped).
+  // Show the finish's own photo when the admin has set one.
+  //
+  // When it hasn't, the photo stays put. This used to jump the gallery to the
+  // image at the same index as the swatch, on the assumption that gallery photo
+  // N was a picture of finish N. That is almost never true — the gallery is
+  // usually one colourway shot from several angles — so picking "Navy Blue"
+  // swapped in another photo of the *pink* product, which reads as a bug even
+  // though something visibly changed. Leaving the image alone is honest: the
+  // swatch records the choice, and the picture only changes when there is a
+  // real picture of that finish to show.
   function choose(i) {
     setSelected(i);
     const img = colors[i]?.image;
-    if (img) {
-      setOverrideSrc?.(img);
-    } else {
-      setOverrideSrc?.(null);
-      setActive(Math.min(i, Math.max(0, imageCount - 1)));
-    }
+    setOverrideSrc?.(img || null);
   }
-
-  // Keep the highlighted swatch in sync when the gallery image changes elsewhere
-  // (only when no finish is pinning its own override image).
-  React.useEffect(() => {
-    if (active < colors.length) setSelected(active);
-  }, [active, colors.length]);
 
   return (
     <div className="mt-6">

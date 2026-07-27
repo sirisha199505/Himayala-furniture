@@ -12,6 +12,7 @@ export default function AdminProducts() {
       entity="products"
       title="Products"
       singular="Product"
+      wide
       description="Manage your furniture catalogue — add, edit and remove products."
       columns={[
       {
@@ -61,12 +62,20 @@ export default function AdminProducts() {
       { name: "shortDescription", label: "Short Description", type: "textarea" },
       { name: "description", label: "Full Description", type: "textarea" },
       { name: "materials", label: "Materials (comma separated)", type: "tags", full: true },
+      { name: "weight", label: "Weight (kg)", type: "number", min: 0, step: 0.1 },
       {
         name: "colors",
         label: "Available Finishes / Colours",
         type: "colors",
         full: true,
-        hint: "Add each colour option shoppers can pick on the product page."
+        hint: "Add each colour option shoppers can pick. Give a finish its own photo to make the main image switch when it's selected — without one, picking that finish just records the choice and leaves the photo alone."
+      },
+      {
+        name: "specs",
+        label: "Specifications",
+        type: "specs",
+        full: true,
+        hint: "The Specifications table on the product page. Materials and Weight are added automatically from the fields above — don't repeat them here."
       },
       { name: "badges", label: "Badges (comma separated)", type: "tags", full: true }]
       } />);
