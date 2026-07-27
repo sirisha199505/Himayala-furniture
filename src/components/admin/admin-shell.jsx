@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard, Sofa, Tag, Images, HelpCircle, Newspaper, Briefcase,
   BookOpen, Search, Users, Settings, LogOut, Menu, X, Inbox, ShoppingCart,
-  UserRound, BarChart3, Boxes, ExternalLink, ShieldAlert, MapPin, Layers } from
+  UserRound, Boxes, ExternalLink, ShieldAlert, MapPin, Layers } from
 "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAdminAuth, canAccess, ROLE_LABELS } from "@/store/admin-auth";
@@ -28,14 +28,13 @@ const NAV = [
 { module: "leads", label: "Leads", href: "/admin/leads", icon: Inbox },
 { module: "orders", label: "Orders", href: "/admin/orders", icon: ShoppingCart },
 { module: "customers", label: "Customers", href: "/admin/customers", icon: UserRound },
-{ module: "analytics", label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
 { module: "inventory", label: "Inventory", href: "/admin/inventory", icon: Boxes },
 { module: "users", label: "User Management", href: "/admin/users", icon: Users },
 { module: "settings", label: "Settings", href: "/admin/settings", icon: Settings }];
 
 const GROUPS = [
 { title: "Content", modules: ["dashboard", "products", "categories", "collections", "gallery", "faqs", "blogs", "case-studies", "stories", "locations", "seo"] },
-{ title: "Commerce", modules: ["leads", "orders", "customers", "analytics", "inventory"] },
+{ title: "Commerce", modules: ["leads", "orders", "customers", "inventory"] },
 { title: "Admin", modules: ["users", "settings"] }];
 
 export function AdminShell({ children }) {

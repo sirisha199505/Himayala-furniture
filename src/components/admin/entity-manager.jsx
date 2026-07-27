@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Plus, Search, Pencil, Trash2, ImageOff, RotateCcw, Upload, X } from "lucide-react";
+import { Plus, Search, Pencil, Trash2, ImageOff, RotateCcw, Upload, X, Lock } from "lucide-react";
 import { useAdminData } from "@/store/admin-data";
 import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
@@ -19,7 +19,12 @@ export function EntityManager({
   columns,
   fields,
   singular,
-  canCreate = true
+  canCreate = true,
+  // Row-level gate: return false to make a record read-only (Edit/Delete are
+  // replaced by a lock hint). Used by User Management, where an Admin may see
+  // Super Admin accounts but never change them.
+  canModify = () => true,
+  lockedHint = "Read-only"
 
 }) {
   const mounted = useMounted();
@@ -126,13 +131,23 @@ export function EntityManager({
                     </td>
                 )}
                   <td className="px-4 py-3">
-                    <div className="flex justify-end gap-1">
-                      <IconBtn label="Edit" onClick={() => setEditing(r)}>
-                        <Pencil size={15} />
-                      </IconBtn>
-                      <IconBtn label="Delete" danger onClick={() => setConfirmId(r.id)}>
-                        <Trash2 size={15} />
-                      </IconBtn>
+                    <div className="flex items-center justify-end gap-1">
+                      {canModify(r) ?
+                    <>
+                          <IconBtn label="Edit" onClick={() => setEditing(r)}>
+                            <Pencil size={15} />
+                          </IconBtn>
+                          <IconBtn label="Delete" danger onClick={() => setConfirmId(r.id)}>
+                            <Trash2 size={15} />
+                          </IconBtn>
+                        </> :
+
+                    <span
+                      title={lockedHint}
+                      className="flex items-center gap-1.5 text-xs text-muted">
+                          <Lock size={13} /> {lockedHint}
+                        </span>
+                    }
                     </div>
                   </td>
                 </tr>

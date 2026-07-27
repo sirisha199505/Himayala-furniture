@@ -34,6 +34,10 @@ const nextConfig = {
         destination: "/products",
         permanent: true,
       })),
+      // The Analytics page was removed — its figures now live on the admin
+      // dashboard. Not permanent: it's an internal console URL, so don't let
+      // browsers cache the redirect forever.
+      { source: "/admin/analytics", destination: "/admin", permanent: false },
       // Friendly aliases / common entry points
       { source: "/home", destination: "/", permanent: true },
       { source: "/shop", destination: "/products", permanent: true },

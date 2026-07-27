@@ -43,15 +43,20 @@ export const useAdminAuth = create()(
 );
 
 // Modules available per role.
-// Super Admin: everything. Admin: everything EXCEPT user management & settings.
+// Super Admin: everything. Admin: everything EXCEPT store settings.
+//
+// Admins DO get User Management, but only over Admin accounts: they can't edit,
+// delete or create a Super Admin (see src/app/admin/users/page.jsx), because
+// granting themselves the Super Admin role would hand them Settings too. The
+// API enforces the same rule — the UI restriction is convenience, not security.
 const ALL_MODULES = [
 "dashboard", "products", "categories", "collections", "gallery", "faqs", "blogs", "case-studies",
-"stories", "locations", "seo", "leads", "orders", "customers", "analytics", "inventory",
+"stories", "locations", "seo", "leads", "orders", "customers", "inventory",
 "users", "settings"];
 
 export const ROLE_MODULES = {
   super: ALL_MODULES,
-  admin: ALL_MODULES.filter((m) => m !== "users" && m !== "settings")
+  admin: ALL_MODULES.filter((m) => m !== "settings")
 };
 
 export const ROLE_LABELS = {
