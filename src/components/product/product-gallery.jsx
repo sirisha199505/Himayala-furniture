@@ -42,26 +42,17 @@ function SmartImage({ src, alt, className, sizes, priority, style }) {
 
 export function ProductGallery({
   images,
-  name,
-  // Finish photos belong in the strip too. They're stored on the finish, not in
-  // `images`, so without this the thumbnails showed only the default colourway
-  // — selecting "navy blue" changed the main photo while the one thumbnail
-  // underneath it still showed the pink chair.
-  colors
+  name
 
 }) {
   const { currentSrc, setCurrentSrc } = useProductMedia();
   const [zoom, setZoom] = React.useState(false);
   const [pos, setPos] = React.useState({ x: 50, y: 50 });
 
-  const pics = React.useMemo(() => {
-    const gallery = Array.isArray(images) ? images.filter(Boolean) : [];
-    const finishes = (Array.isArray(colors) ? colors : []).
-    map((c) => c?.image).
-    filter(Boolean);
-    // A finish photo that's already in the gallery shouldn't appear twice.
-    return [...gallery, ...finishes.filter((src) => !gallery.includes(src))];
-  }, [images, colors]);
+  // The strip is the product's own gallery, nothing else. Finish photos are
+  // reached through the finish swatches instead of being repeated here — the
+  // swatches already name the colour, which a bare thumbnail can't.
+  const pics = Array.isArray(images) ? images.filter(Boolean) : [];
 
   const current = currentSrc ?? pics[0];
   const selectThumb = (src) => setCurrentSrc?.(src);
