@@ -1,10 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { Plus, Search, Pencil, Trash2, ImageOff, RotateCcw, Upload, X, Lock } from "lucide-react";
+import { Plus, Search, Pencil, Trash2, ImageOff, RotateCcw, Upload, X, Lock, Download, Eye } from "lucide-react";
 import { useAdminData } from "@/store/admin-data";
+import { useCan } from "@/store/admin-auth";
 import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
+import { ENTITY_MODULE, exportEntity } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,15 +21,23 @@ export function EntityManager({
   columns,
   fields,
   singular,
+  // Permission module this screen belongs to. Defaults to the entity's own
+  // module; every Add/Edit/Delete/Export control below is drawn only if the
+  // signed-in user holds the matching action. The API re-checks all of them.
+  module: moduleKey,
   canCreate = true,
   // Row-level gate: return false to make a record read-only (Edit/Delete are
-  // replaced by a lock hint). Used by User Management, where an Admin may see
-  // Super Admin accounts but never change them.
+  // replaced by a lock hint) even when the user holds the permission.
   canModify = () => true,
-  lockedHint = "Read-only"
+  lockedHint = "Read-only",
+  // Rendered under the header — used by User Management for its role legend.
+  toolbar = null,
+  // Widen the create/edit dialog for forms carrying a permission matrix.
+  wide = false
 
 }) {
   const mounted = useMounted();
+  const can = useCan();
   const { data, add, update, remove, load, reset, loading, error } = useAdminData();
   const records = data[entity] ?? [];
   const isLoading = loading?.[entity];
@@ -36,10 +46,31 @@ export function EntityManager({
   const [creating, setCreating] = React.useState(false);
   const [confirmId, setConfirmId] = React.useState(null);
   const [formError, setFormError] = React.useState("");
+  const [exporting, setExporting] = React.useState(false);
+  const [exportError, setExportError] = React.useState("");
+
+  const mod = moduleKey ?? ENTITY_MODULE[entity];
+  const mayCreate = canCreate && can(mod, "create");
+  const mayEdit = can(mod, "edit");
+  const mayDelete = can(mod, "delete");
+  const mayExport = can(mod, "export");
+  const readOnly = !mayEdit && !mayDelete;
 
   React.useEffect(() => {
     if (mounted) load(entity);
   }, [mounted, entity, load]);
+
+  async function onExport() {
+    setExporting(true);
+    setExportError("");
+    try {
+      await exportEntity(entity);
+    } catch (e) {
+      setExportError(e?.message || "Export failed.");
+    } finally {
+      setExporting(false);
+    }
+  }
 
   if (!mounted) return null;
 
@@ -75,13 +106,25 @@ export function EntityManager({
 
             <RotateCcw size={15} className={isLoading ? "animate-spin" : ""} /> Refresh
           </button>
-          {canCreate &&
+          {mayExport &&
+          <button
+            onClick={onExport}
+            disabled={exporting}
+            className="flex items-center gap-1.5 rounded-full border border-border px-3 py-2 text-sm font-medium text-muted hover:border-brand hover:text-brand disabled:opacity-50"
+            title={`Download all ${title.toLowerCase()} as CSV`}>
+
+            <Download size={15} /> {exporting ? "Exporting…" : "Export CSV"}
+          </button>
+          }
+          {mayCreate &&
           <Button onClick={() => setCreating(true)}>
             <Plus size={18} /> Add {singular}
           </Button>
           }
         </div>
       </div>
+
+      {toolbar}
 
       {/* Search */}
       <div className="relative max-w-md">
@@ -96,9 +139,9 @@ export function EntityManager({
       </div>
 
       {/* Error banner */}
-      {error &&
+      {(error || exportError) &&
       <div className="rounded-xl border border-brand/30 bg-brand/5 px-4 py-3 text-sm text-brand">
-          {error}
+          {error || exportError}
         </div>
       }
 
@@ -132,14 +175,26 @@ export function EntityManager({
                 )}
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1">
-                      {canModify(r) ?
+                      {readOnly ?
+                    // The role grants View but not Edit or Delete: say so once,
+                    // rather than showing buttons the API would reject.
+                    <span
+                      title="Your role can view these records but not change them"
+                      className="flex items-center gap-1.5 text-xs text-muted">
+                          <Eye size={13} /> View only
+                        </span> :
+                    canModify(r) ?
                     <>
-                          <IconBtn label="Edit" onClick={() => setEditing(r)}>
+                          {mayEdit &&
+                      <IconBtn label="Edit" onClick={() => setEditing(r)}>
                             <Pencil size={15} />
                           </IconBtn>
-                          <IconBtn label="Delete" danger onClick={() => setConfirmId(r.id)}>
+                      }
+                          {mayDelete &&
+                      <IconBtn label="Delete" danger onClick={() => setConfirmId(r.id)}>
                             <Trash2 size={15} />
                           </IconBtn>
+                      }
                         </> :
 
                     <span
@@ -170,6 +225,7 @@ export function EntityManager({
 
       {/* Create / Edit dialog */}
       <EntityForm
+        wide={wide}
         open={creating || !!editing}
         onClose={() => {
           setCreating(false);
@@ -233,7 +289,8 @@ function EntityForm({
   initial,
   singular,
   error,
-  onSubmit
+  onSubmit,
+  wide = false
 
 }) {
   const [values, setValues] = React.useState({});
@@ -258,6 +315,10 @@ function EntityForm({
         raw.map((c) => ({ name: c?.name ?? "", hex: c?.hex ?? "#8a6d3b", image: c?.image ?? "" })) :
         [];
       } else
+      if (f.type === "custom")
+      // A caller-rendered control (e.g. the permission matrix). Its value is
+      // whatever shape the caller wants — never coerced to a string.
+      init[f.name] = raw !== undefined ? raw : f.defaultValue ?? null;else
       if (f.type === "boolean")
       init[f.name] = raw === true || raw === "true" || raw === "t" || raw === "Yes" || raw === 1;else
       if (f.type === "tags") init[f.name] = Array.isArray(raw) ? raw.join(", ") : raw ?? "";else
@@ -284,6 +345,13 @@ function EntityForm({
     for (const f of fields) {
       if (f.readOnly) continue; // not user-editable → nothing to validate
       const raw = values[f.name];
+
+      if (f.type === "custom") {
+        // Only the caller knows what a valid value looks like here.
+        const msg = f.validate?.(raw, values);
+        if (msg) errs[f.name] = msg;
+        continue;
+      }
 
       if (f.type === "gallery") {
         const arr = Array.isArray(raw) ? raw.filter(Boolean) : [];
@@ -325,6 +393,8 @@ function EntityForm({
     const out = {};
     for (const f of fields) {
       const v = values[f.name];
+      if (f.type === "custom")
+      out[f.name] = v;else
       if (f.type === "number") {
         // Clamp within [min, max] so negatives / out-of-range never get saved,
         // even if the browser's native validation is bypassed. min defaults to 0.
@@ -367,7 +437,7 @@ function EntityForm({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
+      <DialogContent className={cn("max-h-[90vh] overflow-y-auto", wide ? "max-w-4xl" : "max-w-2xl")}>
         <DialogTitle className="text-2xl font-semibold">
           {initial ? `Edit ${singular}` : `Add ${singular}`}
         </DialogTitle>
@@ -408,16 +478,36 @@ function EntityForm({
               placeholder={f.placeholder}
               className="w-full rounded-xl border border-border bg-ivory px-4 py-2.5 text-sm outline-none focus:border-brand" /> :
 
+            f.type === "custom" ?
+            // The caller owns the control entirely — it gets the current value
+            // plus the rest of the form, so it can react to sibling fields
+            // (the permission matrix keys off the selected role).
+            f.render({
+              value: values[f.name],
+              onChange: (v) => set(f.name, v),
+              values,
+              set
+            }) :
             f.type === "select" ?
             <select
               value={String(values[f.name] ?? "")}
               onChange={(e) => set(f.name, e.target.value)}
-              className="w-full rounded-xl border border-border bg-ivory px-4 py-2.5 text-sm outline-none focus:border-brand">
-              
-                  <option value="">Select…</option>
-                  {f.options?.map((o) =>
-              <option key={o} value={o}>{o}</option>
-              )}
+              className={cn(
+                "w-full rounded-xl border bg-ivory px-4 py-2.5 text-sm outline-none focus:border-brand",
+                errors[f.name] ? "border-brand" : "border-border"
+              )}>
+
+                  <option value="">{f.placeholder ?? "Select…"}</option>
+                  {/* Options are plain strings, or { value, label } when the
+                      stored value differs from what's shown (role ids). */}
+                  {f.options?.map((o) => {
+                const opt = typeof o === "object" && o !== null ? o : { value: o, label: o };
+                return (
+                  <option key={String(opt.value)} value={String(opt.value)} disabled={opt.disabled}>
+                        {opt.label}
+                      </option>);
+
+              })}
                 </select> :
             f.type === "gallery" ?
             <GalleryField

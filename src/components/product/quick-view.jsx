@@ -102,12 +102,19 @@ export function QuickView({
                 }
               </div>
               <div className="space-y-2">
+                {/* At `sm` this dialog splits into two columns, so the text
+                    column halves at exactly the width the buttons would
+                    otherwise go side by side — which overflowed. Keep every
+                    CTA stacked until `lg`, where the panel hits its 3xl cap
+                    and the column is finally wide enough for a pair. */}
                 <BuyActions
                   slug={product.slug}
                   price={product.price}
-                  inStock={product.inStock !== false} />
+                  inStock={product.inStock !== false}
+                  size="md"
+                  className="sm:flex-col lg:flex-row" />
 
-                <div className="flex gap-2">
+                <div className="flex flex-col gap-2 lg:flex-row">
                   <EnquiryDialog
                     productName={product.name}
                     trigger={
@@ -117,13 +124,13 @@ export function QuickView({
                       "outline" :
                       "primary"
                       }
-                      className="flex-1">
+                      className="flex-1 px-5">
 
                         Enquire Now
                       </Button>
                     } />
 
-                  <Button asChild variant="outline" className="flex-1">
+                  <Button asChild variant="outline" className="flex-1 px-5">
                     <Link href={`/products/${product.slug}`}>Full Details</Link>
                   </Button>
                 </div>

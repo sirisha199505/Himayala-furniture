@@ -7,33 +7,51 @@ import {
   ArrowUpRight, UserRound, ShoppingCart } from
 "lucide-react";
 import { useAdminData } from "@/store/admin-data";
-import { useAdminAuth } from "@/store/admin-auth";
+import { useAdminAuth, useCan } from "@/store/admin-auth";
 import { useMounted } from "@/lib/use-mounted";
 import { getAnalytics } from "@/lib/api";
 import { BusinessOverview } from "@/components/admin/business-overview";
+
+// Tiles are keyed by the module that feeds them, so the dashboard shows a role
+// only the figures it is allowed to see — and, just as importantly, only
+// fetches those. Requesting a module the role lacks would 403 and paint an
+// error banner over an otherwise working page.
+const TILE_MODULES = {
+  products: "products",
+  gallery: "gallery",
+  blogs: "blogs",
+  leads: "leads",
+  orders: "orders",
+  customers: "customers"
+};
 
 export default function AdminDashboard() {
   const mounted = useMounted();
   const { data, load } = useAdminData();
   const { user } = useAdminAuth();
+  const can = useCan();
 
   const [summary, setSummary] = React.useState(null);
   const [summaryError, setSummaryError] = React.useState("");
 
+  const canSee = React.useCallback((key) => can(TILE_MODULES[key]), [can]);
+
   React.useEffect(() => {
     if (!mounted) return;
-    ["products", "gallery", "blogs", "leads"].forEach((e) => load(e));
-  }, [mounted, load]);
+    ["products", "gallery", "blogs", "leads"].
+    filter((e) => can(TILE_MODULES[e])).
+    forEach((e) => load(e));
+  }, [mounted, load, can]);
 
   // Real commerce figures (status-aware: revenue excludes cancelled orders,
-  // delivered revenue is realised). Every staff role sees these now — the
-  // separate Analytics page they used to live on has been removed.
+  // delivered revenue is realised). Gated on `dashboard: view`, which every
+  // built-in role holds — the separate Analytics page has been removed.
   React.useEffect(() => {
-    if (!mounted) return;
+    if (!mounted || !can("dashboard")) return;
     getAnalytics().
     then(setSummary).
     catch((e) => setSummaryError(e?.message || "Failed to load business figures"));
-  }, [mounted]);
+  }, [mounted, can]);
 
   if (!mounted) return null;
 
@@ -47,11 +65,12 @@ export default function AdminDashboard() {
   // Orders and Customers moved here from the (now removed) Analytics page, so
   // no figure that page carried was lost.
   const stats = [
-  { label: "Products", value: counts.products, icon: Sofa, href: "/admin/products", trend: "+3 this month" },
-  { label: "Gallery Images", value: counts.gallery, icon: Images, href: "/admin/gallery", trend: "+5 this month" },
-  { label: "New Leads", value: counts.leads, icon: Inbox, href: "/admin/leads", trend: "+12 this week" },
-  { label: "Blog Posts", value: counts.blogs, icon: Newspaper, href: "/admin/blogs", trend: "+1 this month" },
+  { key: "products", label: "Products", value: counts.products, icon: Sofa, href: "/admin/products", trend: "+3 this month" },
+  { key: "gallery", label: "Gallery Images", value: counts.gallery, icon: Images, href: "/admin/gallery", trend: "+5 this month" },
+  { key: "leads", label: "New Leads", value: counts.leads, icon: Inbox, href: "/admin/leads", trend: "+12 this week" },
+  { key: "blogs", label: "Blog Posts", value: counts.blogs, icon: Newspaper, href: "/admin/blogs", trend: "+1 this month" },
   {
+    key: "orders",
     label: "Orders",
     value: summary ? summary.ordersValid ?? summary.orders ?? 0 : "—",
     icon: ShoppingCart,
@@ -59,14 +78,16 @@ export default function AdminDashboard() {
     trend: summary ? `${summary.ordersCancelled ?? 0} cancelled` : ""
   },
   {
+    key: "customers",
     label: "Customers",
     value: summary ? summary.customers ?? 0 : "—",
     icon: UserRound,
     href: "/admin/customers",
     trend: summary ? "Total" : ""
-  }];
+  }].
+  filter((s) => canSee(s.key));
 
-  const recentLeads = (data.leads ?? []).slice(0, 5);
+  const recentLeads = can("leads") ? (data.leads ?? []).slice(0, 5) : [];
 
   return (
     <div className="space-y-8">
@@ -107,7 +128,8 @@ export default function AdminDashboard() {
       {/* Commerce figures — Super Admins and Admins alike */}
       <BusinessOverview summary={summary} error={summaryError} />
 
-      {/* Recent leads */}
+      {/* Recent leads — only for roles that hold the Leads module */}
+      {can("leads") &&
       <div className="rounded-2xl border border-border bg-surface">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <h2 className="font-display text-lg font-semibold text-charcoal">
@@ -144,6 +166,7 @@ export default function AdminDashboard() {
           </table>
         </div>
       </div>
+      }
     </div>);
 
 }

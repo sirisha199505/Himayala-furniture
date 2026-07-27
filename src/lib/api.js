@@ -107,15 +107,31 @@ export async function apiLogin(email, password) {
 // Entity registry: maps a frontend entity key to its REST path plus optional
 // inbound/outbound transforms for entities whose shape differs from the DB.
 // ---------------------------------------------------------------------------
-const ROLE_INT = { super: 1, admin: 2 };
-const ROLE_STR = { 1: "super", 2: "admin" };
+// A permission map is keyed by module ("case-studies", "orders", …). Those keys
+// are values as far as the API is concerned, not field names, so they must
+// survive the camelCase<->snake_case conversion untouched. Today none of them
+// contain an underscore or a capital, so convertKeys would leave them alone
+// anyway — this lifts the map out of the conversion so that stays true when
+// someone adds a module named `purchase_orders`.
+function preservingPermissions(payload, original) {
+  if (original?.permissions === undefined) return payload;
+  return { ...payload, permissions: original.permissions };
+}
+
+// Same idea on the way back: keep the server's permission map exactly as sent.
+function fromApi(e, row) {
+  const camel = preservingPermissions(toCamel(row), row);
+  return e.transform?.in ? e.transform.in(camel) : camel;
+}
 
 const usersTransform = {
   out: (r) => {
     const out = { ...r };
     if (r.name !== undefined) out.full_name = r.name;
     delete out.name;
-    if (r.role !== undefined) out.role = ROLE_INT[r.role] ?? Number(r.role) ?? 2;
+    // `role` is a roles.id. Roles are rows now, so there is no fixed table of
+    // names to map through — the form supplies the id it was given by /roles.
+    if (r.role !== undefined && r.role !== "") out.role = Number(r.role);
     if (r.status !== undefined) out.active = r.status !== "Disabled";
     delete out.status;
     if (out.password === "" || out.password == null) delete out.password;
@@ -124,9 +140,26 @@ const usersTransform = {
   in: (r) => ({
     ...r,
     name: r.fullName ?? r.full_name ?? r.name,
-    role: ROLE_STR[r.role] ?? r.role,
+    role: r.role,
+    roleName: r.roleName,
+    // The API always sends the *effective* map (what this account can actually
+    // do, role or override). The edit form needs the narrower question — does
+    // this account have an override at all? — so `permissions` is null unless
+    // one is set, and the resolved map keeps its own key for display.
+    effectivePermissions: r.permissions ?? {},
+    permissions: r.customPermissions ? r.permissions ?? {} : null,
     status: r.active === false ? "Disabled" : "Active"
   })
+};
+
+const rolesTransform = {
+  out: (r) => {
+    const out = { ...r };
+    if (r.status !== undefined) out.active = r.status !== "Disabled";
+    delete out.status;
+    return out;
+  },
+  in: (r) => ({ ...r, status: r.active === false ? "Disabled" : "Active" })
 };
 
 export const ENTITIES = {
@@ -143,7 +176,31 @@ export const ENTITIES = {
   leads: { path: "/leads" },
   orders: { path: "/orders" },
   customers: { path: "/customers" },
-  users: { path: "/users", transform: usersTransform }
+  inventory: { path: "/inventory" },
+  users: { path: "/users", transform: usersTransform },
+  roles: { path: "/roles", transform: rolesTransform }
+};
+
+// The permission module each entity belongs to. The admin console asks
+// `can(module, action)` before it renders a button, and the API asks the same
+// question again before it acts — see App::Permissions on the backend.
+export const ENTITY_MODULE = {
+  products: "products",
+  categories: "categories",
+  gallery: "gallery",
+  faqs: "faqs",
+  locations: "locations",
+  collections: "collections",
+  blogs: "blogs",
+  caseStudies: "case-studies",
+  stories: "stories",
+  seo: "seo",
+  leads: "leads",
+  orders: "orders",
+  customers: "customers",
+  inventory: "inventory",
+  users: "users",
+  roles: "roles"
 };
 
 function entity(key) {
@@ -157,26 +214,25 @@ export async function listEntity(key, query) {
   const e = entity(key);
   const json = await request("GET", e.path, { query });
   const rows = Array.isArray(json.data) ? json.data : [];
-  return rows.map((row) => {
-    const camel = toCamel(row);
-    return e.transform?.in ? e.transform.in(camel) : camel;
-  });
+  return rows.map((row) => fromApi(e, row));
 }
 
 export async function createEntity(key, record) {
   const e = entity(key);
   const payload = e.transform?.out ? e.transform.out(record) : record;
-  const json = await request("POST", e.path, { body: toSnake(payload) });
-  const camel = toCamel(json.data);
-  return e.transform?.in ? e.transform.in(camel) : camel;
+  const json = await request("POST", e.path, {
+    body: preservingPermissions(toSnake(payload), payload)
+  });
+  return fromApi(e, json.data);
 }
 
 export async function updateEntity(key, id, patch) {
   const e = entity(key);
   const payload = e.transform?.out ? e.transform.out(patch) : patch;
-  const json = await request("PUT", `${e.path}/${id}`, { body: toSnake(payload) });
-  const camel = toCamel(json.data);
-  return e.transform?.in ? e.transform.in(camel) : camel;
+  const json = await request("PUT", `${e.path}/${id}`, {
+    body: preservingPermissions(toSnake(payload), payload)
+  });
+  return fromApi(e, json.data);
 }
 
 export async function removeEntity(key, id) {
@@ -191,6 +247,75 @@ export async function removeEntity(key, id) {
 export async function createEnquiry(payload) {
   const json = await request("POST", "/public/leads", { body: toSnake(payload) });
   return toCamel(json.data);
+}
+
+// --- RBAC -------------------------------------------------------------------
+
+// The signed-in user's identity AND their effective permissions. Fetched on
+// every admin page load rather than read from the login response, so a role
+// change or a revoked permission takes effect on the user's next navigation
+// instead of at their next sign-in.
+export async function getMyInfo() {
+  const json = await request("GET", "/me/info");
+  const d = json.data ?? {};
+  return {
+    id: d.id,
+    name: d.full_name || d.email,
+    email: d.email,
+    roleId: d.role,
+    roleName: d.role_name,
+    roleSlug: d.role_slug,
+    fullAccess: !!d.full_access,
+    customPermissions: !!d.custom_permissions,
+    // Deliberately NOT run through toCamel — see preservingPermissions.
+    permissions: d.permissions ?? {}
+  };
+}
+
+// The module/action catalogue the permission matrix renders from. Served by the
+// backend so a new module appears in the UI without a frontend change.
+export async function getPermissionCatalog() {
+  const json = await request("GET", "/roles/catalog");
+  return json.data ?? { actions: [], modules: [] };
+}
+
+// --- CSV export -------------------------------------------------------------
+// Hits the entity's /export endpoint, which the API gates on the `export`
+// permission. Doing it server-side (rather than serialising rows the browser
+// already holds) is what makes Export a real, enforceable grant.
+export async function exportEntity(key) {
+  const e = entity(key);
+  const token = getToken();
+  const res = await fetch(`${API_BASE}${e.path}/export`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    cache: "no-store"
+  });
+
+  if (!res.ok) {
+    let message = `Export failed (${res.status})`;
+    try {
+      const json = await res.json();
+      message = json?.message || describeErrors(json?.data) || message;
+    } catch {
+      /* non-JSON error body */
+    }
+    throw new ApiError(message, res.status, null);
+  }
+
+  const blob = await res.blob();
+  const name =
+    res.headers.get("Content-Disposition")?.match(/filename="?([^"]+)"?/)?.[1] ||
+    `${key}.csv`;
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  return name;
 }
 
 // --- misc read-only endpoints ----------------------------------------------

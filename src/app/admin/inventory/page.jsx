@@ -1,10 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { Minus, Plus, Check, Loader2, Search, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
+import { Minus, Plus, Check, Loader2, Search, ArrowUpDown, ArrowUp, ArrowDown, Download, Eye } from "lucide-react";
 import { useAdminData } from "@/store/admin-data";
+import { useCan } from "@/store/admin-auth";
 import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
+import { exportEntity } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 
 const LOW_STOCK_THRESHOLD = 8;
@@ -56,19 +58,40 @@ function SortHeader({ label, sortKey, sort, onSort }) {
 
 export default function AdminInventory() {
   const mounted = useMounted();
+  const can = useCan();
   const { data, load, update, loading, error } = useAdminData();
   const [statusFilter, setStatusFilter] = React.useState("All");
   const [search, setSearch] = React.useState("");
   // null = keep the order the API returned; otherwise sort by column + direction.
   const [sort, setSort] = React.useState(null);
+  const [exporting, setExporting] = React.useState(false);
+  const [exportError, setExportError] = React.useState("");
 
+  const mayEdit = can("inventory", "edit");
+  const mayExport = can("inventory", "export");
+
+  // Reads the `inventory` endpoints, not `products`: adjusting stock and
+  // editing the catalogue are separate permissions, and the inventory endpoint
+  // only accepts the stock fields.
   React.useEffect(() => {
-    if (mounted) load("products");
+    if (mounted) load("inventory");
   }, [mounted, load]);
+
+  async function onExport() {
+    setExporting(true);
+    setExportError("");
+    try {
+      await exportEntity("inventory");
+    } catch (e) {
+      setExportError(e?.message || "Export failed.");
+    } finally {
+      setExporting(false);
+    }
+  }
 
   if (!mounted) return null;
 
-  const products = data.products ?? [];
+  const products = data.inventory ?? [];
 
   // Live count per stock status, for the filter chips.
   const counts = products.reduce((m, p) => {
@@ -106,19 +129,30 @@ export default function AdminInventory() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-3xl font-bold text-charcoal">Inventory</h1>
-        <p className="mt-1 text-warmbrown/70">
-          Update the number of units in stock for each product. Filter by stock
-          status below, or sort by the Units and Status columns. Under{" "}
-          {LOW_STOCK_THRESHOLD} units counts as Low Stock; zero units shows on
-          the storefront as “Made to Order”.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-display text-3xl font-bold text-charcoal">Inventory</h1>
+          <p className="mt-1 text-warmbrown/70">
+            {mayEdit ? "Update the number of units in stock for each product." : "Stock levels across the catalogue."}{" "}
+            Filter by stock status below, or sort by the Units and Status columns.
+            Under {LOW_STOCK_THRESHOLD} units counts as Low Stock; zero units shows
+            on the storefront as “Made to Order”.
+          </p>
+        </div>
+        {mayExport &&
+        <button
+          onClick={onExport}
+          disabled={exporting}
+          className="flex shrink-0 items-center gap-1.5 rounded-full border border-border px-3 py-2 text-sm font-medium text-muted hover:border-brand hover:text-brand disabled:opacity-50">
+
+            <Download size={15} /> {exporting ? "Exporting…" : "Export CSV"}
+          </button>
+        }
       </div>
 
-      {error &&
+      {(error || exportError) &&
       <div className="rounded-xl border border-brand/30 bg-brand/5 px-4 py-3 text-sm text-brand">
-          {error}
+          {error || exportError}
         </div>
       }
 
@@ -165,17 +199,17 @@ export default function AdminInventory() {
                 <th className="px-5 py-3 font-semibold">Category</th>
                 <SortHeader label="Units" sortKey="units" sort={sort} onSort={toggleSort} />
                 <SortHeader label="Status" sortKey="status" sort={sort} onSort={toggleSort} />
-                <th className="px-5 py-3 text-right font-semibold">Save</th>
+                <th className="px-5 py-3 text-right font-semibold">{mayEdit ? "Save" : ""}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {rows.map((p) =>
-              <InventoryRow key={p.id} product={p} update={update} />
+              <InventoryRow key={p.id} product={p} update={update} mayEdit={mayEdit} />
               )}
               {rows.length === 0 &&
               <tr>
                   <td colSpan={5} className="px-5 py-12 text-center text-muted">
-                    {loading?.products ?
+                    {loading?.inventory ?
                     "Loading…" :
                     products.length === 0 ?
                     "No products yet." :
@@ -191,7 +225,7 @@ export default function AdminInventory() {
 
 }
 
-function InventoryRow({ product, update }) {
+function InventoryRow({ product, update, mayEdit }) {
   const initial = Math.max(0, Number(product.stock ?? 0));
   const [units, setUnits] = React.useState(initial);
   const [saving, setSaving] = React.useState(false);
@@ -213,7 +247,7 @@ function InventoryRow({ product, update }) {
   async function save() {
     setSaving(true);
     // Units in stock also drives the in-stock flag so the storefront stays consistent.
-    const res = await update("products", product.id, { stock: units, inStock: units > 0 });
+    const res = await update("inventory", product.id, { stock: units, inStock: units > 0 });
     setSaving(false);
     if (res?.ok) {
       setSaved(true);
@@ -226,6 +260,7 @@ function InventoryRow({ product, update }) {
       <td className="px-5 py-3 font-medium text-charcoal">{String(product.name)}</td>
       <td className="px-5 py-3 text-warmbrown">{String(product.category ?? "—")}</td>
       <td className="px-5 py-3">
+        {mayEdit ?
         <div className="inline-flex items-center gap-1.5">
           <button
             type="button"
@@ -250,7 +285,10 @@ function InventoryRow({ product, update }) {
 
             <Plus size={15} />
           </button>
-        </div>
+        </div> :
+
+        <span className="tabular-nums text-charcoal">{units}</span>
+        }
       </td>
       <td className="px-5 py-3">
         <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${color[status]}`}>
@@ -258,7 +296,11 @@ function InventoryRow({ product, update }) {
         </span>
       </td>
       <td className="px-5 py-3 text-right">
-        {saved ?
+        {!mayEdit ?
+        <span className="inline-flex items-center gap-1.5 text-xs text-muted" title="Your role can view stock but not change it">
+            <Eye size={13} /> View only
+          </span> :
+        saved ?
         <span className="inline-flex items-center gap-1.5 text-sm font-medium text-success">
             <Check size={16} /> Saved
           </span> :

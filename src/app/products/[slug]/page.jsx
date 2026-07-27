@@ -200,7 +200,7 @@ export default async function ProductPage({
                 <EnquiryDialog
                   productName={product.name}
                   trigger={
-                  <Button size="lg" variant="outline" className="flex-1">
+                  <Button size="lg" variant="outline" className="flex-1 px-5">
                       Enquire Now
                     </Button>
                   } />
@@ -209,7 +209,7 @@ export default async function ProductPage({
                   productName={product.name}
                   intent="Quote Request"
                   trigger={
-                  <Button size="lg" variant="secondary" className="flex-1">
+                  <Button size="lg" variant="outline" className="flex-1 px-5">
                       <FileText size={18} /> Request Quote
                     </Button>
                   } />

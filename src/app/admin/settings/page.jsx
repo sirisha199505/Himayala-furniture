@@ -4,6 +4,7 @@ import * as React from "react";
 import { Check, Save } from "lucide-react";
 import { SITE } from "@/lib/site";
 import { getSettings, saveSettings } from "@/lib/api";
+import { useCan } from "@/store/admin-auth";
 import { useMounted } from "@/lib/use-mounted";
 import { Button } from "@/components/ui/button";
 
@@ -24,6 +25,8 @@ const DEFAULTS = {
 
 export default function AdminSettings() {
   const mounted = useMounted();
+  const can = useCan();
+  const mayEdit = can("settings", "edit");
   const [values, setValues] = React.useState(DEFAULTS);
   const [saved, setSaved] = React.useState(false);
   const [error, setError] = React.useState("");
@@ -102,7 +105,9 @@ export default function AdminSettings() {
     <div className="max-w-2xl space-y-6">
       <div>
         <h1 className="font-display text-3xl font-bold text-charcoal">Settings</h1>
-        <p className="mt-1 text-warmbrown/70">Manage your store's general settings. (Super Admin only)</p>
+        <p className="mt-1 text-warmbrown/70">
+          Manage your store's general settings. Available to Super Admin and Admin only.
+        </p>
       </div>
 
       {error &&
@@ -131,7 +136,9 @@ export default function AdminSettings() {
         </Card>
 
         <div className="flex items-center gap-3">
-          <Button type="submit" size="lg" disabled={saving}>
+          {/* The API gates the PUT on `settings: edit` regardless — this only
+              keeps a button off the screen that would come back 403. */}
+          <Button type="submit" size="lg" disabled={saving || !mayEdit}>
             <Save size={18} /> {saving ? "Saving…" : "Save Changes"}
           </Button>
           {saved &&

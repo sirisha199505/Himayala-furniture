@@ -6,10 +6,10 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard, Sofa, Tag, Images, HelpCircle, Newspaper, Briefcase,
   BookOpen, Search, Users, Settings, LogOut, Menu, X, Inbox, ShoppingCart,
-  UserRound, Boxes, ExternalLink, ShieldAlert, MapPin, Layers } from
+  UserRound, Boxes, ExternalLink, ShieldAlert, MapPin, Layers, KeyRound } from
 "lucide-react";
 import { cn } from "@/lib/utils";
-import { useAdminAuth, canAccess, ROLE_LABELS } from "@/store/admin-auth";
+import { useAdminAuth, useCan } from "@/store/admin-auth";
 import { useMounted } from "@/lib/use-mounted";
 import { Logo } from "@/components/layout/logo";
 
@@ -30,18 +30,20 @@ const NAV = [
 { module: "customers", label: "Customers", href: "/admin/customers", icon: UserRound },
 { module: "inventory", label: "Inventory", href: "/admin/inventory", icon: Boxes },
 { module: "users", label: "User Management", href: "/admin/users", icon: Users },
+{ module: "roles", label: "Roles & Permissions", href: "/admin/roles", icon: KeyRound },
 { module: "settings", label: "Settings", href: "/admin/settings", icon: Settings }];
 
 const GROUPS = [
 { title: "Content", modules: ["dashboard", "products", "categories", "collections", "gallery", "faqs", "blogs", "case-studies", "stories", "locations", "seo"] },
 { title: "Commerce", modules: ["leads", "orders", "customers", "inventory"] },
-{ title: "Admin", modules: ["users", "settings"] }];
+{ title: "Admin", modules: ["users", "roles", "settings"] }];
 
 export function AdminShell({ children }) {
   const pathname = usePathname();
   const router = useRouter();
   const mounted = useMounted();
-  const { user, logout } = useAdminAuth();
+  const { user, logout, refresh, synced } = useAdminAuth();
+  const can = useCan();
   const [open, setOpen] = React.useState(false);
 
   const isLogin = pathname === "/admin/login";
@@ -49,6 +51,14 @@ export function AdminShell({ children }) {
   React.useEffect(() => {
     if (mounted && !user && !isLogin) router.replace("/admin/login");
   }, [mounted, user, isLogin, router]);
+
+  // Re-read the caller's permissions from the API on every navigation, so a
+  // role change or a revoked grant takes effect on the next page view rather
+  // than at the user's next sign-in. The cached map keeps the UI stable while
+  // this is in flight; the API is enforcing the real answer either way.
+  React.useEffect(() => {
+    if (mounted && user && !isLogin) refresh();
+  }, [mounted, isLogin, pathname, refresh]); // eslint-disable-line react-hooks/exhaustive-deps
 
   React.useEffect(() => setOpen(false), [pathname]);
 
@@ -64,14 +74,22 @@ export function AdminShell({ children }) {
 
   if (!user) return null;
 
-  // Current page module access guard
-  const current = NAV.find((n) => n.href === pathname) ?? NAV.find((n) => pathname.startsWith(n.href) && n.href !== "/admin");
-  const denied = current && !canAccess(user.role, current.module);
+  // Current page module access guard. Longest matching href wins, so
+  // /admin/case-studies isn't matched by a shorter prefix.
+  const current =
+  NAV.find((n) => n.href === pathname) ??
+  [...NAV].
+  filter((n) => n.href !== "/admin" && pathname.startsWith(n.href + "/")).
+  sort((a, b) => b.href.length - a.href.length)[0];
+
+  // Only judge a page forbidden once we've heard from the server this tab —
+  // otherwise a cold API would flash "Access restricted" at a legitimate user.
+  const denied = current && synced && !can(current.module);
 
   return (
     <div className="min-h-screen bg-ivory">
       {/* Sidebar */}
-      <Sidebar role={user.role} pathname={pathname} open={open} onClose={() => setOpen(false)} onLogout={() => {logout();router.replace("/admin/login");}} userName={user.name} />
+      <Sidebar can={can} pathname={pathname} open={open} onClose={() => setOpen(false)} onLogout={() => {logout();router.replace("/admin/login");}} userName={user.name} />
 
       {/* Main */}
       <div className="lg:pl-64">
@@ -101,7 +119,7 @@ export function AdminShell({ children }) {
               </span>
               <span className="hidden text-sm sm:block">
                 <span className="block font-medium leading-tight text-charcoal">{user.name.split(" ")[0]}</span>
-                <span className="block text-xs capitalize text-muted">{ROLE_LABELS[user.role] ?? "Admin"}</span>
+                <span className="block text-xs text-muted">{user.roleName ?? "Staff"}</span>
               </span>
             </div>
           </div>
@@ -113,7 +131,8 @@ export function AdminShell({ children }) {
               <ShieldAlert size={40} className="mx-auto text-brand" />
               <h2 className="mt-4 font-display text-2xl font-semibold">Access restricted</h2>
               <p className="mt-2 text-warmbrown/80">
-                This module is available to Super Admins only. Contact your administrator for access.
+                Your role ({user.roleName}) doesn't include {current?.label ?? "this module"}.
+                Ask an administrator if you need access.
               </p>
               <Link href="/admin" className="mt-6 inline-block font-semibold text-brand hover:underline">
                 Back to Dashboard
@@ -129,7 +148,7 @@ export function AdminShell({ children }) {
 }
 
 function Sidebar({
-  role, pathname, open, onClose, onLogout, userName
+  can, pathname, open, onClose, onLogout, userName
 
 }) {
   const content =
@@ -142,8 +161,10 @@ function Sidebar({
       </div>
       <nav className="flex-1 overflow-y-auto px-3 py-4 no-scrollbar">
         {GROUPS.map((g) => {
+        // A module the user can't view is not rendered at all — no greyed-out
+        // link hinting at a page they'd only be bounced off.
         const items = NAV.filter(
-          (n) => g.modules.includes(n.module) && canAccess(role, n.module)
+          (n) => g.modules.includes(n.module) && can(n.module)
         );
         if (!items.length) return null;
         return (
