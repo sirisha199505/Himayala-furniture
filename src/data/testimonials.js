@@ -18,7 +18,7 @@ export const testimonials = [
   location: "Bengaluru",
   rating: 5,
   quote:
-  "We furnished our entire office with Himalayan Furniture Mart. Boss chairs, workstations, visitor seating — the quality far exceeds the price. High quality, low cost, no compromise is real."
+  "We furnished our entire office with Himalayan Furniture Mart. Boss chairs, workstations, visitor seating — the quality far exceeds the price. High quality, Best Price, no compromise is real."
 },
 {
   id: "t3",

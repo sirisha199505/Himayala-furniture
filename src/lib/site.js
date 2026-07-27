@@ -17,7 +17,7 @@ export const SITE = {
   whatsapp: "918977392288",
   email: "himalayanfurnituremart@gmail.com",
   foundingYear: 2015,
-  promises: ["High Quality", "Low Cost", "No Compromise"],
+  promises: ["High Quality", "Best Price", "No Compromise"],
   address: {
     street: "H, 490/25, opp. Hotel City Diamond, Huda Colony, Asif Nagar",
     locality: "Hyderabad",

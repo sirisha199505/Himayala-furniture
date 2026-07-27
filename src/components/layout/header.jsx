@@ -75,7 +75,7 @@ export function Header({ config = DEFAULT_STORE_CONFIG }) {
       <div className="bg-brand-dark text-white">
         <div className="mx-auto flex max-w-[88rem] items-center justify-between gap-3 px-4 py-2 text-xs sm:px-8 lg:px-12">
           <p className="font-medium tracking-wide">
-            ✦ High Quality · Low Cost · No Compromise — Pan-India Delivery
+            ✦ High Quality · BEST PRICE · No Compromise — Pan-India Delivery
           </p>
           <div className="hidden items-center gap-4 sm:flex">
             <a

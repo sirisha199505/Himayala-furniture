@@ -13,7 +13,7 @@ export function WhyUs() {
         <SectionHeading
           eyebrow="Why Himalayan Furniture Mart"
           title="Affordable luxury, built to last"
-          description="High quality, low cost, no compromise — the promise behind every piece we craft." />
+          description="High quality, Best Price, no compromise — the promise behind every piece we craft." />
         
 
         <Stagger className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

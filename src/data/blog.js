@@ -178,7 +178,7 @@ Warm minimalism isn't a trend so much as a return to timeless principles: qualit
 - **Tight timelines:** custom takes 4–6 weeks; stocked items ship faster.
 
 ## The Himalayan approach
-We keep custom accessible — *high quality, low cost, no compromise*. Free design consultation, transparent pricing and a workshop that treats every commission as a signature piece.
+We keep custom accessible — *high quality, Best Price, no compromise*. Free design consultation, transparent pricing and a workshop that treats every commission as a signature piece.
 
 Request a quote and we'll tell you honestly whether custom or catalogue is right for you.`
 }];

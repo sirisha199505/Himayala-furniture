@@ -13,7 +13,7 @@ export const stories = [
 
 We started as a small workshop with a handful of master craftsmen and an obsession with detail. Word spread — not through advertising, but through the quiet satisfaction of customers whose furniture simply lasted, and looked better than pieces costing twice as much.
 
-Today we serve families and businesses across India, but the conviction hasn't changed. Every piece still carries the same promise we started with: **high quality, low cost, no compromise.**`
+Today we serve families and businesses across India, but the conviction hasn't changed. Every piece still carries the same promise we started with: **high quality, Best Price, no compromise.**`
 },
 {
   slug: "our-craftsmanship",

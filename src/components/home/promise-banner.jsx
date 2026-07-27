@@ -4,7 +4,7 @@ import { img, POOL } from "@/data/images";
 import { Reveal } from "@/components/motion/reveal";
 
 /**
- * Full-width parallax brand band — mirrors the "HIGH QUALITY · LOW COST ·
+ * Full-width parallax brand band — mirrors the "HIGH QUALITY · BEST PRICE ·
  * NO COMPROMISE" craftsmanship banner from himalayanfurnituremart.in.
  */
 export function PromiseBanner() {
@@ -25,7 +25,7 @@ export function PromiseBanner() {
           <h2 className="font-editorial text-[2rem] font-semibold uppercase leading-[1.1] tracking-[0.04em] text-white sm:text-5xl lg:text-6xl">
             High Quality
             <span className="mx-3 text-bronze">·</span>
-            Best Price
+            Best
             <span className="mx-3 text-bronze">·</span>
             No Compromise
           </h2>

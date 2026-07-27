@@ -23,7 +23,7 @@ export const whyPoints = [
   icon: "BadgeIndianRupee",
   title: "Affordable Luxury",
   description:
-  "High quality, low cost, no compromise — premium furniture at prices that make sense."
+  "High quality, Best Price, no compromise — premium furniture at prices that make sense."
 },
 {
   icon: "Wrench",
