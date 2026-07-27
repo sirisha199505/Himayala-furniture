@@ -25,7 +25,7 @@ export function PromiseBanner() {
           <h2 className="font-editorial text-[2rem] font-semibold uppercase leading-[1.1] tracking-[0.04em] text-white sm:text-5xl lg:text-6xl">
             High Quality
             <span className="mx-3 text-bronze">·</span>
-            Low Cost
+            Best Price
             <span className="mx-3 text-bronze">·</span>
             No Compromise
           </h2>
