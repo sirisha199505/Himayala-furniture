@@ -15,15 +15,19 @@ import { getLocations } from "@/lib/catalog";
 import { Container } from "@/components/layout/container";
 import { ContactForm } from "@/components/contact/contact-form";
 import { JsonLd } from "@/components/seo/json-ld";
-import { breadcrumbLd, pageMeta } from "@/lib/seo";
+import { breadcrumbLd } from "@/lib/seo";
+import { seoMeta } from "@/lib/seo-data";
 import { img, POOL } from "@/data/images";
 
-export const metadata = pageMeta({
-  title: "Contact Us",
-  description:
-  "Get in touch with Himalayan Furniture Mart. Call, WhatsApp, email or visit us. Book a free consultation for premium and custom furniture, delivered across India.",
-  path: "/contact"
-});
+// Title and description are overridable from Admin → SEO Management. The
+// copy below is the fallback used when no entry exists for this page.
+export async function generateMetadata() {
+  return seoMeta("/contact", {
+    title: "Contact Us",
+    description:
+    "Get in touch with Himalayan Furniture Mart. Call, WhatsApp, email or visit us. Book a free consultation for premium and custom furniture, delivered across India."
+  });
+}
 
 export const revalidate = 30;
 

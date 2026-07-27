@@ -8,14 +8,18 @@ import { PageHeader } from "@/components/layout/page-header";
 import { FaqExplorer } from "@/components/faq/faq-explorer";
 import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/seo/json-ld";
-import { faqLd, breadcrumbLd, pageMeta } from "@/lib/seo";
+import { faqLd, breadcrumbLd } from "@/lib/seo";
+import { seoMeta } from "@/lib/seo-data";
 
-export const metadata = pageMeta({
-  title: "Frequently Asked Questions",
-  description:
-  "Answers about Himalayan Furniture Mart products, delivery, installation, warranty, customization and returns. Find everything you need before you buy.",
-  path: "/faq"
-});
+// Title and description are overridable from Admin → SEO Management. The
+// copy below is the fallback used when no entry exists for this page.
+export async function generateMetadata() {
+  return seoMeta("/faq", {
+    title: "Frequently Asked Questions",
+    description:
+    "Answers about Himalayan Furniture Mart products, delivery, installation, warranty, customization and returns. Find everything you need before you buy."
+  });
+}
 
 export const revalidate = 30;
 

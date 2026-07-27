@@ -279,6 +279,15 @@ export async function getPermissionCatalog() {
   return json.data ?? { actions: [], modules: [] };
 }
 
+// --- SEO --------------------------------------------------------------------
+// The pages whose search listing can be edited, each flagged with whether it
+// already has an entry. Served by the backend (App::Seo::PAGES) so the dropdown
+// can only ever offer routes that actually exist.
+export async function getSeoPages() {
+  const json = await request("GET", "/seo/pages");
+  return (json.data ?? []).map(toCamel);
+}
+
 // --- CSV export -------------------------------------------------------------
 // Hits the entity's /export endpoint, which the API gates on the `export`
 // permission. Doing it server-side (rather than serialising rows the browser

@@ -5,14 +5,17 @@ import { PageHeader } from "@/components/layout/page-header";
 import { ProductsExplorer } from "@/components/product/products-explorer";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbLd } from "@/lib/seo";
-import { pageMeta } from "@/lib/seo";
+import { seoMeta } from "@/lib/seo-data";
 
-export const metadata = pageMeta({
-  title: "Shop All Furniture",
-  description:
-  "Browse premium furniture from Himalayan Furniture Mart — sofas, beds, dining sets, office furniture, wardrobes, TV units and more. Filter by category, price, material and colour.",
-  path: "/products"
-});
+// Title and description are overridable from Admin → SEO Management. The
+// copy below is the fallback used when no entry exists for this page.
+export async function generateMetadata() {
+  return seoMeta("/products", {
+    title: "Shop All Furniture",
+    description:
+    "Browse premium furniture from Himalayan Furniture Mart — sofas, beds, dining sets, office furniture, wardrobes, TV units and more. Filter by category, price, material and colour."
+  });
+}
 
 export default function ProductsPage() {
   return (

@@ -10,15 +10,26 @@ export function pageMeta({
   description,
   path = "/",
   image,
-  type = "website"
+  type = "website",
+  // Use `title` verbatim instead of composing "<title> | <site>". Set when the
+  // title came from Admin → SEO Management: an SEO field should put exactly
+  // what was typed into the search result, counter and all, rather than
+  // silently appending to it and pushing the line past Google's ~60 characters.
+  exactTitle = false
 
 }) {
   const url = `${SITE.url}${path}`;
   const ogImage = image ?? DEFAULT_OG;
   const fullTitle =
+  exactTitle ? title :
   path === "/" ? `${SITE.name} — ${SITE.tagline}` : `${title} | ${SITE.name}`;
   return {
-    title: fullTitle,
+    // `absolute` because this title already carries the site name. The root
+    // layout also declares `title.template = "%s | <site>"`, which Next applies
+    // to any plain-string title a page returns — that is how every page ended
+    // up rendering "Gallery | Himalayan Furniture Mart | Himalayan Furniture
+    // Mart". Marking it absolute opts this title out of the template.
+    title: { absolute: fullTitle },
     description,
     alternates: { canonical: url },
     openGraph: {

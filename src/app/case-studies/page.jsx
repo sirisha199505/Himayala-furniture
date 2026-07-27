@@ -8,14 +8,18 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Reveal } from "@/components/motion/reveal";
 import { Badge } from "@/components/ui/badge";
 import { JsonLd } from "@/components/seo/json-ld";
-import { breadcrumbLd, pageMeta } from "@/lib/seo";
+import { breadcrumbLd } from "@/lib/seo";
+import { seoMeta } from "@/lib/seo-data";
 
-export const metadata = pageMeta({
-  title: "Case Studies",
-  description:
-  "Explore completed furniture projects by Himalayan Furniture Mart — homes, offices and bespoke fit-outs across India, with the requirements, challenges, solutions and outcomes.",
-  path: "/case-studies"
-});
+// Title and description are overridable from Admin → SEO Management. The
+// copy below is the fallback used when no entry exists for this page.
+export async function generateMetadata() {
+  return seoMeta("/case-studies", {
+    title: "Case Studies",
+    description:
+    "Explore completed furniture projects by Himalayan Furniture Mart — homes, offices and bespoke fit-outs across India, with the requirements, challenges, solutions and outcomes."
+  });
+}
 
 export const revalidate = 30;
 

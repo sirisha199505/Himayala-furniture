@@ -4,14 +4,18 @@ import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
 import { MasonryGallery } from "@/components/gallery/masonry-gallery";
 import { JsonLd } from "@/components/seo/json-ld";
-import { breadcrumbLd, pageMeta } from "@/lib/seo";
+import { breadcrumbLd } from "@/lib/seo";
+import { seoMeta } from "@/lib/seo-data";
 
-export const metadata = pageMeta({
-  title: "Gallery",
-  description:
-  "Explore real homes and projects furnished by Himalayan Furniture Mart — living rooms, bedrooms, dining spaces and offices across India.",
-  path: "/gallery"
-});
+// Title and description are overridable from Admin → SEO Management. The
+// copy below is the fallback used when no entry exists for this page.
+export async function generateMetadata() {
+  return seoMeta("/gallery", {
+    title: "Gallery",
+    description:
+    "Explore real homes and projects furnished by Himalayan Furniture Mart — living rooms, bedrooms, dining spaces and offices across India."
+  });
+}
 
 export const revalidate = 30;
 

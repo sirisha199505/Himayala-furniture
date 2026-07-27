@@ -8,14 +8,18 @@ import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
 import { Reveal } from "@/components/motion/reveal";
 import { JsonLd } from "@/components/seo/json-ld";
-import { breadcrumbLd, pageMeta } from "@/lib/seo";
+import { breadcrumbLd } from "@/lib/seo";
+import { seoMeta } from "@/lib/seo-data";
 
-export const metadata = pageMeta({
-  title: "Our Story — Why Himalayan",
-  description:
-  "The story behind Himalayan Furniture Mart — our journey, our craftsmanship, our workshop and the people who make affordable luxury furniture possible.",
-  path: "/stories"
-});
+// Title and description are overridable from Admin → SEO Management. The
+// copy below is the fallback used when no entry exists for this page.
+export async function generateMetadata() {
+  return seoMeta("/stories", {
+    title: "Our Story — Why Himalayan",
+    description:
+    "The story behind Himalayan Furniture Mart — our journey, our craftsmanship, our workshop and the people who make affordable luxury furniture possible."
+  });
+}
 
 export const revalidate = 30;
 

@@ -7,14 +7,18 @@ import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
 import { Reveal } from "@/components/motion/reveal";
 import { JsonLd } from "@/components/seo/json-ld";
-import { breadcrumbLd, pageMeta } from "@/lib/seo";
+import { breadcrumbLd } from "@/lib/seo";
+import { seoMeta } from "@/lib/seo-data";
 
-export const metadata = pageMeta({
-  title: "Collections",
-  description:
-  "Explore curated furniture collections from Himalayan Furniture Mart — Residential Homes, Office Furniture, Premium & Luxury Interiors and Hospitality Projects.",
-  path: "/collections"
-});
+// Title and description are overridable from Admin → SEO Management. The
+// copy below is the fallback used when no entry exists for this page.
+export async function generateMetadata() {
+  return seoMeta("/collections", {
+    title: "Collections",
+    description:
+    "Explore curated furniture collections from Himalayan Furniture Mart — Residential Homes, Office Furniture, Premium & Luxury Interiors and Hospitality Projects."
+  });
+}
 
 export const revalidate = 30;
 
