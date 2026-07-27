@@ -7,6 +7,7 @@ import { useCan } from "@/store/admin-auth";
 import { useMounted } from "@/lib/use-mounted";
 import { cn } from "@/lib/utils";
 import { ENTITY_MODULE, exportEntity } from "@/lib/api";
+import { DEFAULT_FINISH_HEX, suggestFinishHex } from "@/lib/finish-colors";
 import { PageHeading } from "@/components/admin/page-heading";
 import { Button } from "@/components/ui/button";
 import {
@@ -946,10 +947,21 @@ function ColorsField({ value = [], onChange }) {
     onChange(value.map((c, idx) => idx === i ? { ...c, ...patch } : c));
   }
   function add() {
-    onChange([...value, { name: "", hex: "#8a6d3b", image: "" }]);
+    onChange([...value, { name: "", hex: DEFAULT_FINISH_HEX, image: "" }]);
   }
   function removeAt(i) {
     onChange(value.filter((_, idx) => idx !== i));
+  }
+
+  // Typing a recognisable colour name fills the swatch in, but only while the
+  // picker is still on its default — once someone chooses a colour deliberately
+  // it is never overwritten.
+  function setName(i, name) {
+    const current = value[i];
+    const untouched =
+    !current?.hex || current.hex.toLowerCase() === DEFAULT_FINISH_HEX;
+    const suggested = untouched ? suggestFinishHex(name) : null;
+    update(i, suggested ? { name, hex: suggested } : { name });
   }
   function onFile(i, e) {
     const file = (e.target.files || [])[0];
@@ -975,7 +987,7 @@ function ColorsField({ value = [], onChange }) {
             <input
             type="text"
             value={c.name ?? ""}
-            onChange={(e) => update(i, { name: e.target.value })}
+            onChange={(e) => setName(i, e.target.value)}
             placeholder="Finish name (e.g. Walnut)"
             className="flex-1 rounded-xl border border-border bg-ivory px-4 py-2.5 text-sm outline-none focus:border-brand" />
 
@@ -995,6 +1007,26 @@ function ColorsField({ value = [], onChange }) {
               <X size={14} />
             </button>
           </div>
+
+          {/* Offered when the swatch doesn't match the name it's under — which
+              is the state every finish saved before this existed is in. */}
+          {(() => {
+          const suggested = suggestFinishHex(c.name);
+          if (!suggested || suggested.toLowerCase() === String(c.hex ?? "").toLowerCase()) return null;
+          return (
+            <button
+              type="button"
+              onClick={() => update(i, { hex: suggested })}
+              className="mt-2 flex items-center gap-1.5 text-xs font-medium text-brand hover:underline">
+
+                <span
+                className="h-3 w-3 rounded-full border border-black/10"
+                style={{ backgroundColor: suggested }} />
+
+                Match the swatch to “{c.name}”
+              </button>);
+
+        })()}
 
           <div className="mt-2 flex items-center gap-2">
             {c.image ? <Thumb src={c.image} /> : null}

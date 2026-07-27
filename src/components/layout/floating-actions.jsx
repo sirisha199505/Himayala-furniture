@@ -3,8 +3,8 @@
 import * as React from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { MessageCircle, Phone, ArrowUp } from "lucide-react";
-import { DEFAULT_STORE_CONFIG, telLink, whatsappLink } from "@/lib/store-config";
+import { MessageCircle, ArrowUp } from "lucide-react";
+import { DEFAULT_STORE_CONFIG, whatsappLink } from "@/lib/store-config";
 
 export function FloatingActions({ config = DEFAULT_STORE_CONFIG }) {
   const pathname = usePathname();
@@ -35,14 +35,9 @@ export function FloatingActions({ config = DEFAULT_STORE_CONFIG }) {
         }
       </AnimatePresence>
 
-      <a
-        href={telLink(config)}
-        aria-label={`Call ${config.phoneDisplay}`}
-        className="flex h-12 w-12 items-center justify-center rounded-full bg-brand text-white shadow-elevated transition-transform hover:scale-110 sm:h-13 sm:w-13">
-
-        <Phone size={21} />
-      </a>
-
+      {/* The call button was removed from this rail — WhatsApp is the one
+          floating contact action now. The phone number is still reachable from
+          the header and footer, so nothing is lost. */}
       <a
         href={whatsappLink(config)}
         target="_blank"
