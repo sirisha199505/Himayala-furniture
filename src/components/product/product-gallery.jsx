@@ -49,12 +49,19 @@ export function ProductGallery({
   const [zoom, setZoom] = React.useState(false);
   const [pos, setPos] = React.useState({ x: 50, y: 50 });
 
-  // The strip is the product's own gallery, nothing else. Finish photos are
-  // reached through the finish swatches instead of being repeated here — the
-  // swatches already name the colour, which a bare thumbnail can't.
-  const pics = Array.isArray(images) ? images.filter(Boolean) : [];
+  const gallery = Array.isArray(images) ? images.filter(Boolean) : [];
+  const current = currentSrc ?? gallery[0];
 
-  const current = currentSrc ?? pics[0];
+  // While a finish's own photo is on screen it stands in for the cover
+  // thumbnail, so the strip shows the colour you're actually looking at.
+  //
+  // It replaces the cover rather than being appended: finish photos aren't
+  // extra angles of the product, they're the same product in another colour,
+  // and the swatches below already list them by name. Any other gallery images
+  // (different angles) stay put.
+  const showingFinish = !!current && !gallery.includes(current);
+  const pics = showingFinish ? [current, ...gallery.slice(1)] : gallery;
+
   const selectThumb = (src) => setCurrentSrc?.(src);
 
   const onMove = (e) => {
