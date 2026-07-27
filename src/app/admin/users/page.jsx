@@ -3,11 +3,11 @@
 import * as React from "react";
 import { ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { EntityManager } from "@/components/admin/entity-manager";
+import { StatusPill } from "@/components/admin/status-pill";
 import { PermissionMatrix, usePermissionCatalog } from "@/components/admin/permission-matrix";
 import { useAdminAuth } from "@/store/admin-auth";
 import { useAdminData } from "@/store/admin-data";
 import { useMounted } from "@/lib/use-mounted";
-import { cn } from "@/lib/utils";
 
 // ---------------------------------------------------------------------------
 // User Management.
@@ -87,13 +87,12 @@ export default function AdminUsers() {
         key: "status",
         label: "Status",
         render: (r) =>
-        <span
-          className={cn(
-            "rounded-full px-2.5 py-1 text-xs font-semibold",
-            r.status === "Disabled" ? "bg-beige text-warmbrown" : "bg-success/10 text-success"
-          )}>
+        <StatusPill
+          className={
+          r.status === "Disabled" ? "bg-beige text-warmbrown" : "bg-success/10 text-success"
+          }>
               {r.status}
-            </span>
+            </StatusPill>
 
       }]
       }

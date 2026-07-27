@@ -1,6 +1,7 @@
 "use client";
 
 import { EntityManager } from "@/components/admin/entity-manager";
+import { StatusPill } from "@/components/admin/status-pill";
 import { formatPrice } from "@/lib/utils";
 
 const statusColor = {
@@ -28,6 +29,31 @@ const paymentColor = {
   failed: "bg-brand/10 text-brand"
 };
 
+// Fulfilment stages, in the order an order moves through them.
+const ORDER_STATUSES = [
+"Processing",
+"In Production",
+"Out for Delivery",
+"Delivered",
+"Cancelled"];
+
+
+// Filter dropdowns. `param` is the API query parameter the same filter maps to,
+// so Export CSV returns exactly the rows on screen — the backend applies the
+// identical rules in Services::Orders#filtered.
+const ORDER_FILTERS = [
+{
+  key: "status",
+  label: "Statuses",
+  options: ORDER_STATUSES.map((s) => ({ value: s, label: s }))
+},
+{
+  key: "paymentStatus",
+  param: "payment_status",
+  label: "Payments",
+  options: Object.entries(PAYMENT_LABEL).map(([value, label]) => ({ value, label }))
+}];
+
 // Turn an order's line items into a readable product summary.
 function productSummary(r) {
   const items = r.lineItems || r.line_items || [];
@@ -45,8 +71,9 @@ export default function AdminOrders() {
       entity="orders"
       title="Orders"
       singular="Order"
-      description="Recent orders across all channels. You can update the order status."
+      description="Recent orders across all channels. Filter by fulfilment status or payment state, and update the order status."
       canCreate={false}
+      filters={ORDER_FILTERS}
       columns={[
       { key: "code", label: "Order" },
       { key: "customer", label: "Customer" },
@@ -63,9 +90,7 @@ export default function AdminOrders() {
         key: "status",
         label: "Status",
         render: (r) =>
-        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusColor[r.status] ?? "bg-beige text-warmbrown"}`}>
-              {r.status}
-            </span>
+        <StatusPill className={statusColor[r.status]}>{r.status}</StatusPill>
 
       },
       {
@@ -75,9 +100,9 @@ export default function AdminOrders() {
           const ps = r.paymentStatus ?? r.payment_status;
           if (!ps) return <span className="text-muted">—</span>;
           return (
-            <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${paymentColor[ps] ?? "bg-beige text-warmbrown"}`}>
+            <StatusPill className={paymentColor[ps]}>
                 {PAYMENT_LABEL[ps] ?? ps}
-              </span>);
+              </StatusPill>);
 
         }
       },
@@ -93,7 +118,7 @@ export default function AdminOrders() {
         label: "Status",
         type: "select",
         required: true,
-        options: ["Processing", "In Production", "Out for Delivery", "Delivered", "Cancelled"]
+        options: ORDER_STATUSES
       },
       { name: "date", label: "Date", readOnly: true }]
       } />);

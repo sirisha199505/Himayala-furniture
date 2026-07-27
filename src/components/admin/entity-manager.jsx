@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Plus, Search, Pencil, Trash2, ImageOff, RotateCcw, Upload, X, Lock, Download, Eye } from "lucide-react";
+import { Plus, Search, Pencil, Trash2, ImageOff, RotateCcw, Upload, X, Lock, Download, Eye, SlidersHorizontal, ChevronDown } from "lucide-react";
 import { useAdminData } from "@/store/admin-data";
 import { useCan } from "@/store/admin-auth";
 import { useMounted } from "@/lib/use-mounted";
@@ -33,7 +33,13 @@ export function EntityManager({
   // Rendered under the header — used by User Management for its role legend.
   toolbar = null,
   // Widen the create/edit dialog for forms carrying a permission matrix.
-  wide = false
+  wide = false,
+  // Dropdown filters shown beside the search box:
+  //   { key, label, options: [{ value, label }], param? }
+  // `key` is the record field to match on; `param` is the API query parameter
+  // the same filter maps to (defaults to `key`) so Export CSV returns the same
+  // rows the table is showing.
+  filters = []
 
 }) {
   const mounted = useMounted();
@@ -48,6 +54,8 @@ export function EntityManager({
   const [formError, setFormError] = React.useState("");
   const [exporting, setExporting] = React.useState(false);
   const [exportError, setExportError] = React.useState("");
+  // { [filter.key]: selected value }. An absent/empty value means "all".
+  const [filterValues, setFilterValues] = React.useState({});
 
   const mod = moduleKey ?? ENTITY_MODULE[entity];
   const mayCreate = canCreate && can(mod, "create");
@@ -60,11 +68,20 @@ export function EntityManager({
     if (mounted) load(entity);
   }, [mounted, entity, load]);
 
+  const activeFilters = filters.filter((f) => filterValues[f.key]);
+
   async function onExport() {
     setExporting(true);
     setExportError("");
     try {
-      await exportEntity(entity);
+      // Send the active filters (and the search term) so the CSV matches the
+      // table. The API applies the same rules server-side.
+      await exportEntity(entity, {
+        ...Object.fromEntries(
+          activeFilters.map((f) => [f.param ?? f.key, filterValues[f.key]])
+        ),
+        search: query || undefined
+      });
     } catch (e) {
       setExportError(e?.message || "Export failed.");
     } finally {
@@ -74,11 +91,15 @@ export function EntityManager({
 
   if (!mounted) return null;
 
-  const filtered = query ?
-  records.filter((r) =>
-  JSON.stringify(r).toLowerCase().includes(query.toLowerCase())
-  ) :
-  records;
+  const filtered = records.filter((r) => {
+    for (const f of activeFilters) {
+      if (String(r[f.key] ?? "") !== String(filterValues[f.key])) return false;
+    }
+    if (query && !JSON.stringify(r).toLowerCase().includes(query.toLowerCase())) {
+      return false;
+    }
+    return true;
+  });
 
   // Spell out what the box searches (its visible, non-image columns) instead of
   // a vague "Search products…", so admins know what terms will match.
@@ -126,16 +147,68 @@ export function EntityManager({
 
       {toolbar}
 
-      {/* Search */}
-      <div className="relative max-w-md">
-        <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={searchPlaceholder}
-          aria-label={`Search ${title}`}
-          className="w-full rounded-full border border-border bg-surface py-2.5 pl-11 pr-4 text-sm outline-none focus:border-brand" />
-        
+      {/* Search + filters */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div className="relative w-full lg:max-w-md">
+          <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={searchPlaceholder}
+            aria-label={`Search ${title}`}
+            className="w-full rounded-full border border-border bg-surface py-2.5 pl-11 pr-4 text-sm outline-none focus:border-brand" />
+
+        </div>
+
+        {filters.length > 0 &&
+        <div className="flex flex-wrap items-center gap-2">
+            {filters.map((f) => {
+            const value = filterValues[f.key] ?? "";
+            return (
+              <div key={f.key} className="relative">
+                  <select
+                  value={value}
+                  onChange={(e) =>
+                  setFilterValues((s) => ({ ...s, [f.key]: e.target.value }))
+                  }
+                  aria-label={`Filter by ${f.label}`}
+                  className={cn(
+                    "appearance-none rounded-full border bg-surface py-2.5 pl-9 pr-8 text-sm outline-none focus:border-brand",
+                    value ? "border-brand text-brand font-medium" : "border-border text-charcoal"
+                  )}>
+
+                    <option value="">All {f.label.toLowerCase()}</option>
+                    {f.options.map((o) =>
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                  )}
+                  </select>
+                  <SlidersHorizontal
+                  size={14}
+                  className={cn(
+                    "pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2",
+                    value ? "text-brand" : "text-muted"
+                  )} />
+
+                  <ChevronDown
+                  size={14}
+                  className={cn(
+                    "pointer-events-none absolute right-3 top-1/2 -translate-y-1/2",
+                    value ? "text-brand" : "text-muted"
+                  )} />
+
+                </div>);
+
+          })}
+            {activeFilters.length > 0 &&
+          <button
+            onClick={() => setFilterValues({})}
+            className="flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-muted hover:text-brand">
+
+                <X size={13} /> Clear filters
+              </button>
+          }
+          </div>
+        }
       </div>
 
       {/* Error banner */}
@@ -210,7 +283,11 @@ export function EntityManager({
               {filtered.length === 0 &&
               <tr>
                   <td colSpan={columns.length + 1} className="px-4 py-12 text-center text-muted">
-                    {isLoading ? "Loading…" : `No ${title.toLowerCase()} found.`}
+                    {isLoading ?
+                  "Loading…" :
+                  records.length > 0 ?
+                  `No ${title.toLowerCase()} match these filters.` :
+                  `No ${title.toLowerCase()} found.`}
                   </td>
                 </tr>
               }
@@ -221,6 +298,10 @@ export function EntityManager({
 
       <p className="text-xs text-muted">
         {filtered.length} {filtered.length === 1 ? singular.toLowerCase() : title.toLowerCase()}
+        {/* Say what's hidden, so an unexpectedly short table is explainable. */}
+        {(activeFilters.length > 0 || query) && filtered.length !== records.length &&
+        <> of {records.length} — filtered</>
+        }
       </p>
 
       {/* Create / Edit dialog */}

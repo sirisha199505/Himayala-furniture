@@ -41,8 +41,12 @@ function ProductCardBase({ product, removeFromWishlistOnAdd = false }) {
     setTimeout(() => setAdded(false), 1800);
   }
 
+  // h-full so the card fills its slot wherever it's placed. As a direct grid
+  // item it already stretches, but the slider nests it in a wrapper div — and a
+  // card that doesn't fill its wrapper has no spare height for the mt-auto
+  // footer to take up, which is what leaves those rows ragged.
   return (
-    <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-500 hover:-translate-y-1 hover:shadow-elevated">
+    <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-500 hover:-translate-y-1 hover:shadow-elevated">
       <div className="relative aspect-square overflow-hidden bg-beige sm:aspect-[4/5]">
         <Link href={`/products/${product.slug}`} aria-label={product.name}>
           {imgError || !cover ?
@@ -125,26 +129,32 @@ function ProductCardBase({ product, removeFromWishlistOnAdd = false }) {
           {product.shortDescription}
         </p>
 
-        <div className="mt-3 flex items-end gap-2">
-          {product.price > 0 ?
-          <>
-              <span className="text-xl font-semibold text-charcoal tabular-nums">
-                {formatPrice(product.price)}
-              </span>
-              {discount > 0 &&
-            <span className="pb-0.5 text-sm text-muted line-through">
-                  {formatPrice(product.mrp)}
+        {/* Price + CTAs are pinned to the bottom of the card. Titles run to one
+            or two lines and descriptions clamp to two, so without mt-auto the
+            price and buttons sit at a different height in every card and the
+            row reads as ragged. Grid/flex items stretch to equal height, so
+            anchoring the block here lines it up across the whole row. */}
+        <div className="mt-auto pt-3">
+          <div className="flex items-end gap-2">
+            {product.price > 0 ?
+            <>
+                <span className="text-xl font-semibold text-charcoal tabular-nums">
+                  {formatPrice(product.price)}
                 </span>
+                {discount > 0 &&
+              <span className="pb-0.5 text-sm text-muted line-through">
+                    {formatPrice(product.mrp)}
+                  </span>
+              }
+              </> :
+
+            <span className="text-lg font-semibold text-brand">
+                Price on Request
+              </span>
             }
-            </> :
+          </div>
 
-          <span className="text-lg font-semibold text-brand">
-              Price on Request
-            </span>
-          }
-        </div>
-
-        <div className="mt-4 flex flex-col gap-2">
+          <div className="mt-4 flex flex-col gap-2">
           {purchasable &&
           <Button size="sm" className="w-full" onClick={addToCart}>
               {added ?
@@ -177,6 +187,7 @@ function ProductCardBase({ product, removeFromWishlistOnAdd = false }) {
                 <ArrowRight size={16} />
               </Link>
             </Button>
+          </div>
           </div>
         </div>
       </div>

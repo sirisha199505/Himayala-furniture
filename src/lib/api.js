@@ -283,10 +283,20 @@ export async function getPermissionCatalog() {
 // Hits the entity's /export endpoint, which the API gates on the `export`
 // permission. Doing it server-side (rather than serialising rows the browser
 // already holds) is what makes Export a real, enforceable grant.
-export async function exportEntity(key) {
+// `query` carries whatever filters the screen has applied, so the CSV matches
+// the rows the admin is looking at rather than the whole table.
+export async function exportEntity(key, query) {
   const e = entity(key);
   const token = getToken();
-  const res = await fetch(`${API_BASE}${e.path}/export`, {
+  let url = `${API_BASE}${e.path}/export`;
+  if (query) {
+    const qs = new URLSearchParams(
+      Object.entries(query).filter(([, v]) => v !== undefined && v !== null && v !== "")
+    ).toString();
+    if (qs) url += `?${qs}`;
+  }
+
+  const res = await fetch(url, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
     cache: "no-store"
   });
@@ -307,14 +317,14 @@ export async function exportEntity(key) {
     res.headers.get("Content-Disposition")?.match(/filename="?([^"]+)"?/)?.[1] ||
     `${key}.csv`;
 
-  const url = URL.createObjectURL(blob);
+  const objectUrl = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = url;
+  a.href = objectUrl;
   a.download = name;
   document.body.appendChild(a);
   a.click();
   a.remove();
-  URL.revokeObjectURL(url);
+  URL.revokeObjectURL(objectUrl);
   return name;
 }
 
