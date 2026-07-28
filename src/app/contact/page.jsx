@@ -194,10 +194,13 @@ export default async function ContactPage() {
         <div className="mt-12 overflow-hidden rounded-3xl border border-border">
           <iframe
             title={`${config.name} location`}
-            // z=18 is street level — the whole shopfront and the landmark
-            // opposite are in frame, rather than a view of the wider colony.
+            // Query by BUSINESS NAME first, then the address. The store has a
+            // Google Business Profile, so this resolves to the real listing —
+            // named pin, photo, reviews — instead of Google's best guess at
+            // the address, which landed in the wrong part of the colony.
+            // z=18 keeps it at street level.
             src={`https://www.google.com/maps?q=${encodeURIComponent(
-              `${config.address.full}, India`
+              `${config.name}, ${config.address.full}, India`
             )}&z=18&output=embed`}
             width="100%"
             height="420"
@@ -214,7 +217,7 @@ export default async function ContactPage() {
                 someone actually about to drive here wants. */}
             <a
               href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
-                `${config.address.full}, India`
+                `${config.name}, ${config.address.full}, India`
               )}`}
               target="_blank"
               rel="noopener noreferrer"
