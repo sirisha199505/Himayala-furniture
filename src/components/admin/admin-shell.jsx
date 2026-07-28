@@ -6,7 +6,8 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard, Sofa, Tag, Images, HelpCircle, Newspaper, Briefcase,
   BookOpen, Search, Users, Settings, LogOut, Menu, X, Inbox, ShoppingCart,
-  UserRound, Boxes, ExternalLink, ShieldAlert, MapPin, Layers, KeyRound } from
+  UserRound, Boxes, ExternalLink, ShieldAlert, MapPin, Layers, KeyRound,
+  Quote } from
 "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAdminAuth, useCan } from "@/store/admin-auth";
@@ -23,6 +24,7 @@ const NAV = [
 { module: "blogs", label: "Blogs", href: "/admin/blogs", icon: Newspaper },
 { module: "case-studies", label: "Case Studies", href: "/admin/case-studies", icon: Briefcase },
 { module: "stories", label: "Stories", href: "/admin/stories", icon: BookOpen },
+{ module: "testimonials", label: "Testimonials", href: "/admin/testimonials", icon: Quote },
 { module: "locations", label: "Locations", href: "/admin/locations", icon: MapPin },
 { module: "seo", label: "SEO", href: "/admin/seo", icon: Search },
 { module: "leads", label: "Leads", href: "/admin/leads", icon: Inbox },
@@ -34,7 +36,7 @@ const NAV = [
 { module: "settings", label: "Settings", href: "/admin/settings", icon: Settings }];
 
 const GROUPS = [
-{ title: "Content", modules: ["dashboard", "products", "categories", "collections", "gallery", "faqs", "blogs", "case-studies", "stories", "locations", "seo"] },
+{ title: "Content", modules: ["dashboard", "products", "categories", "collections", "gallery", "faqs", "blogs", "case-studies", "stories", "testimonials", "locations", "seo"] },
 { title: "Commerce", modules: ["leads", "orders", "customers", "inventory"] },
 { title: "Admin", modules: ["users", "roles", "settings"] }];
 

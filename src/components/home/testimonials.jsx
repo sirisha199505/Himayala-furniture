@@ -3,28 +3,37 @@
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Quote, Star, ChevronLeft, ChevronRight, Play } from "lucide-react";
-import { testimonials } from "@/data/testimonials";
+import Link from "next/link";
+import { testimonials as STATIC_TESTIMONIALS } from "@/data/testimonials";
 import { Container } from "@/components/layout/container";
 import { SectionHeading } from "@/components/layout/section-heading";
 
-export function Testimonials() {
+// `items` comes from the DB via the home page (a Server Component). The static
+// list is only a fallback for an API outage — see src/lib/catalog.js.
+export function Testimonials({ items }) {
+  const testimonials = items?.length ? items : STATIC_TESTIMONIALS;
   const [index, setIndex] = React.useState(0);
   const [dir, setDir] = React.useState(1);
+  const count = testimonials.length;
 
   const go = (d) => {
     setDir(d);
-    setIndex((i) => (i + d + testimonials.length) % testimonials.length);
+    setIndex((i) => (i + d + count) % count);
   };
 
   React.useEffect(() => {
+    if (count < 2) return;
     const t = setInterval(() => {
       setDir(1);
-      setIndex((i) => (i + 1) % testimonials.length);
+      setIndex((i) => (i + 1) % count);
     }, 6000);
     return () => clearInterval(t);
-  }, []);
+  }, [count]);
 
-  const t = testimonials[index];
+  // An admin can unpublish testimonials faster than this component re-renders,
+  // so never index past the end of the list.
+  const t = testimonials[Math.min(index, count - 1)];
+  if (!t) return null;
 
   return (
     <section className="bg-beige/60 py-16 sm:py-20">
@@ -53,7 +62,7 @@ export function Testimonials() {
                 className="text-center">
                 
                 <div className="mb-4 flex justify-center gap-1">
-                  {Array.from({ length: t.rating }).map((_, i) =>
+                  {Array.from({ length: Number(t.rating) || 0 }).map((_, i) =>
                   <Star key={i} size={18} className="fill-bronze text-bronze" />
                   )}
                 </div>
@@ -74,7 +83,7 @@ export function Testimonials() {
                       }
                     </div>
                     <div className="text-sm text-muted">
-                      {t.role} · {t.location}
+                      {[t.role, t.location].filter(Boolean).join(" · ")}
                     </div>
                   </div>
                 </footer>
@@ -103,6 +112,15 @@ export function Testimonials() {
               <ChevronRight size={20} />
             </NavBtn>
           </div>
+
+          <p className="mt-8 text-center text-sm text-muted">
+            Bought from us?{" "}
+            <Link
+              href="/testimonials"
+              className="font-semibold text-brand underline-offset-4 hover:underline">
+              Write your own testimonial
+            </Link>
+          </p>
         </div>
       </Container>
     </section>);

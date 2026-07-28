@@ -172,6 +172,7 @@ export const ENTITIES = {
   blogs: { path: "/blogs" },
   caseStudies: { path: "/case-studies" },
   stories: { path: "/stories" },
+  testimonials: { path: "/testimonials" },
   seo: { path: "/seo" },
   leads: { path: "/leads" },
   orders: { path: "/orders" },
@@ -194,6 +195,7 @@ export const ENTITY_MODULE = {
   blogs: "blogs",
   caseStudies: "case-studies",
   stories: "stories",
+  testimonials: "testimonials",
   seo: "seo",
   leads: "leads",
   orders: "orders",
@@ -246,6 +248,13 @@ export async function removeEntity(key, id) {
 // so it shows up under Admin → Leads.
 export async function createEnquiry(payload) {
   const json = await request("POST", "/public/leads", { body: toSnake(payload) });
+  return toCamel(json.data);
+}
+
+// A visitor writing their own testimonial. The API forces it unapproved, so
+// nothing here reaches the storefront until an admin publishes it.
+export async function createTestimonial(payload) {
+  const json = await request("POST", "/public/testimonials", { body: toSnake(payload) });
   return toCamel(json.data);
 }
 

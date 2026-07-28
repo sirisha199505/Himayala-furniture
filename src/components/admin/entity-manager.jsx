@@ -413,7 +413,11 @@ function EntityForm({
       // whatever shape the caller wants — never coerced to a string.
       init[f.name] = raw !== undefined ? raw : f.defaultValue ?? null;else
       if (f.type === "boolean")
-      init[f.name] = raw === true || raw === "true" || raw === "t" || raw === "Yes" || raw === 1;else
+      // On a new record there's nothing to read, so `defaultValue` decides —
+      // some toggles (e.g. a testimonial's "Approved") should start on.
+      init[f.name] = raw === undefined || raw === null ?
+      f.defaultValue === true :
+      raw === true || raw === "true" || raw === "t" || raw === "Yes" || raw === 1;else
       if (f.type === "tags") init[f.name] = Array.isArray(raw) ? raw.join(", ") : raw ?? "";else
       init[f.name] = raw ?? "";
     }

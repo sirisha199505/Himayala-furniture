@@ -13,7 +13,7 @@ import { FinalCta } from "@/components/home/final-cta";
 import { JsonLd } from "@/components/seo/json-ld";
 import { faqLd, pageMeta } from "@/lib/seo";
 import { getSeoEntry } from "@/lib/seo-data";
-import { getFaqs } from "@/lib/catalog";
+import { getFaqs, getTestimonials } from "@/lib/catalog";
 
 // The homepage has no built-in title of its own — the root layout builds one
 // from the store name and tagline in Settings. So only override when there is
@@ -37,7 +37,7 @@ export async function generateMetadata() {
 export const revalidate = 30;
 
 export default async function HomePage() {
-  const faqs = await getFaqs();
+  const [faqs, testimonials] = await Promise.all([getFaqs(), getTestimonials()]);
   return (
     <>
       <JsonLd data={faqLd(faqs.slice(0, 5))} />
@@ -50,7 +50,7 @@ export default async function HomePage() {
       <BestSellers />
       <GalleryPreview />
       <Inspiration />
-      <Testimonials />
+      <Testimonials items={testimonials} />
       <FaqPreview />
       <FinalCta />
     </>);

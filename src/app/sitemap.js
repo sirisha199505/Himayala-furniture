@@ -20,6 +20,7 @@ export default async function sitemap() {
   "/case-studies",
   "/blog",
   "/faq",
+  "/testimonials",
   "/contact"].
   map((path) => ({
     url: `${base}${path}`,

@@ -25,6 +25,7 @@ const company = [
 { label: "Case Studies", href: "/case-studies" },
 { label: "Gallery", href: "/gallery" },
 { label: "Blog", href: "/blog" },
+{ label: "Testimonials", href: "/testimonials" },
 { label: "FAQ", href: "/faq" },
 { label: "Contact", href: "/contact" }];
 

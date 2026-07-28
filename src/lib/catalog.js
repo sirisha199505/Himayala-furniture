@@ -24,6 +24,7 @@ import { galleryItems as STATIC_GALLERY } from "@/data/gallery";
 import { faqs as STATIC_FAQS } from "@/data/faqs";
 import { locations as STATIC_LOCATIONS } from "@/data/locations";
 import { collections as STATIC_COLLECTIONS } from "@/data/collections";
+import { testimonials as STATIC_TESTIMONIALS } from "@/data/testimonials";
 
 const REVALIDATE = 30; // seconds — admin edits appear on the storefront within ~30s
 
@@ -128,6 +129,9 @@ export const getGallery = () => fetchPublic("gallery", STATIC_GALLERY);
 export const getFaqs = () => fetchPublic("faqs", STATIC_FAQS);
 export const getLocations = () => fetchPublic("locations", STATIC_LOCATIONS);
 export const getCollections = () => fetchPublic("collections", STATIC_COLLECTIONS);
+// Approved testimonials only — the API filters out anything still awaiting
+// moderation, so nothing unreviewed can reach the storefront.
+export const getTestimonials = () => fetchPublic("testimonials", STATIC_TESTIMONIALS);
 export const getCollection = (slug) =>
 getBySlug("collections", slug, STATIC_COLLECTIONS);
 
