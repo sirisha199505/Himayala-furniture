@@ -18,8 +18,6 @@ import {
 import { DEFAULT_STORE_CONFIG, telLink, whatsappLink } from "@/lib/store-config";
 import { createEnquiry } from "@/lib/api";
 import { Logo } from "@/components/layout/logo";
-import { Button } from "@/components/ui/button";
-import { EnquiryDialog } from "@/components/product/enquiry-dialog";
 import { useCatalog } from "@/components/providers/catalog-provider";
 
 const company = [
@@ -37,32 +35,6 @@ export function Footer({ config = DEFAULT_STORE_CONFIG }) {
 
   return (
     <footer className="bg-charcoal text-white">
-      {/* CTA strip */}
-      <div className="border-b border-white/10">
-        <div className="mx-auto flex max-w-[88rem] flex-col items-center justify-between gap-6 px-5 py-12 text-center sm:px-8 lg:flex-row lg:px-12 lg:text-left">
-          <div>
-            <h2 className="font-display text-2xl font-semibold text-white sm:text-3xl">
-              Transform Your Space With Himalayan Furniture Mart
-            </h2>
-            <p className="mt-2 text-white/60">
-              Premium furniture, expert craftsmanship, delivered across India.
-            </p>
-          </div>
-          <div className="flex flex-wrap justify-center gap-3">
-            <Button asChild size="lg">
-              <Link href="/contact">Contact Us</Link>
-            </Button>
-            <EnquiryDialog
-              intent="Consultation"
-              trigger={
-              <Button size="lg" variant="light">
-                  Book Consultation
-                </Button>
-              } />
-          </div>
-        </div>
-      </div>
-
       <div className="mx-auto grid max-w-[88rem] grid-cols-2 gap-8 px-5 py-14 sm:px-8 md:grid-cols-4 lg:grid-cols-12 lg:px-12">
         {/* Brand */}
         <div className="col-span-2 lg:col-span-4">

@@ -219,12 +219,6 @@ export function HeroCarousel() {
         )}
       </div>
 
-      {/* Scroll cue */}
-      <div className="absolute bottom-7 right-6 z-20 hidden items-center gap-2 text-xs uppercase tracking-widest text-white/60 lg:flex">
-        <span className="text-[0.65rem]">{String(index + 1).padStart(2, "0")}</span>
-        <span className="h-px w-8 bg-white/30" />
-        <span className="text-[0.65rem]">{String(slides.length).padStart(2, "0")}</span>
-      </div>
     </section>);
 
 }
