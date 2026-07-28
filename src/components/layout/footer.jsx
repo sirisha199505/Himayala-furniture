@@ -144,15 +144,25 @@ export function Footer({ config = DEFAULT_STORE_CONFIG }) {
 
 }
 
+// The three failure states are kept apart on purpose: telling someone whose
+// address is already on the list to "enter a valid email" sends them round in
+// circles retyping an address that was fine.
+const NEWSLETTER_MESSAGES = {
+  invalid: "Please enter a valid email address.",
+  duplicate: "This email is already subscribed.",
+  failed: "Something went wrong. Please try again."
+};
+
 function NewsletterForm() {
   const [email, setEmail] = React.useState("");
-  const [status, setStatus] = React.useState("idle"); // idle | loading | done | error
+  // idle | loading | done | invalid | duplicate | failed
+  const [status, setStatus] = React.useState("idle");
 
   async function onSubmit(e) {
     e.preventDefault();
     const value = email.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-      setStatus("error");
+      setStatus("invalid");
       return;
     }
     setStatus("loading");
@@ -166,8 +176,13 @@ function NewsletterForm() {
       setStatus("done");
       setEmail("");
     } catch (err) {
+      // 409 is the API refusing a repeat signup — not an error on their part.
+      if (err?.status === 409) {
+        setStatus("duplicate");
+        return;
+      }
       console.error("Newsletter signup failed:", err);
-      setStatus("error");
+      setStatus("failed");
     }
   }
 
@@ -192,7 +207,7 @@ function NewsletterForm() {
           value={email}
           onChange={(e) => {
             setEmail(e.target.value);
-            if (status === "error") setStatus("idle");
+            if (NEWSLETTER_MESSAGES[status]) setStatus("idle");
           }}
           placeholder="Email address"
           className="w-full bg-transparent px-4 py-2.5 text-sm text-white placeholder:text-white/40 focus:outline-none" />
@@ -208,9 +223,9 @@ function NewsletterForm() {
           <ArrowRight size={18} />}
         </button>
       </div>
-      {status === "error" &&
+      {NEWSLETTER_MESSAGES[status] &&
       <p className="mt-1.5 text-xs text-red-300">
-          Please enter a valid email address.
+          {NEWSLETTER_MESSAGES[status]}
         </p>
       }
     </form>);
