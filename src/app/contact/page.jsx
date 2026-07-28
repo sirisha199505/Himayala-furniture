@@ -194,15 +194,35 @@ export default async function ContactPage() {
         <div className="mt-12 overflow-hidden rounded-3xl border border-border">
           <iframe
             title={`${config.name} location`}
+            // z=18 is street level — the whole shopfront and the landmark
+            // opposite are in frame, rather than a view of the wider colony.
             src={`https://www.google.com/maps?q=${encodeURIComponent(
               `${config.address.full}, India`
-            )}&z=17&output=embed`}
+            )}&z=18&output=embed`}
             width="100%"
             height="420"
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
             className="block w-full" />
-          
+
+          <div className="flex flex-col gap-3 border-t border-border bg-surface px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="flex items-start gap-2 text-sm text-warmbrown">
+              <MapPin size={16} className="mt-0.5 shrink-0 text-brand" />
+              {config.address.full}
+            </p>
+            {/* Opens the address in the visitor's own maps app, which is what
+                someone actually about to drive here wants. */}
+            <a
+              href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+                `${config.address.full}, India`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 rounded-full bg-brand px-5 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-brand-dark">
+
+              Get Directions
+            </a>
+          </div>
         </div>
       </Container>
     </>);

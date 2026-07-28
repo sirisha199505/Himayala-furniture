@@ -255,7 +255,12 @@ export function ProductsExplorer() {
         </div>
       </FilterGroup>
 
-      <FilterGroup title="Material">
+      <FilterGroup
+        title="Material"
+        collapsible
+        defaultOpen={false}
+        selectedCount={mats.length}>
+
         {allMaterials.map((m) =>
       <CheckRow
         key={m}
@@ -517,15 +522,57 @@ export function ProductsExplorer() {
 
 function FilterGroup({
   title,
-  children
+  children,
+  // Long lists (Material runs to 20+ entries) collapse behind their heading so
+  // the filters below them stay reachable without a long scroll.
+  collapsible = false,
+  defaultOpen = true,
+  selectedCount = 0
 
 }) {
+  const [open, setOpen] = React.useState(defaultOpen);
+
+  if (!collapsible) {
+    return (
+      <div>
+        <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-charcoal">
+          {title}
+        </h3>
+        <div className="space-y-1">{children}</div>
+      </div>);
+
+  }
+
   return (
     <div>
-      <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-charcoal">
-        {title}
-      </h3>
-      <div className="space-y-1">{children}</div>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-2 text-left">
+
+        <span className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-charcoal">
+          {title}
+          {/* Keeps active choices visible while the group is shut. */}
+          {selectedCount > 0 &&
+          <span className="rounded-full bg-brand px-1.5 py-0.5 text-[0.65rem] font-bold leading-none text-white">
+              {selectedCount}
+            </span>
+          }
+        </span>
+        <ChevronDown
+          size={16}
+          className={cn(
+            "shrink-0 text-muted transition-transform duration-200",
+            open && "rotate-180"
+          )} />
+
+      </button>
+      {open &&
+      // Capped height: even opened, a 25-item list shouldn't push Colour off
+      // the screen.
+      <div className="mt-3 max-h-64 space-y-1 overflow-y-auto pr-1">{children}</div>
+      }
     </div>);
 
 }
