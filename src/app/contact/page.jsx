@@ -188,11 +188,15 @@ export default async function ContactPage() {
           </div>
         </div>
 
-        {/* Map */}
+        {/* Map — built from the store address so an edit in Admin → Settings
+            moves the pin too. Was hardcoded to the Huda Colony locality, which
+            dropped the pin on the neighbourhood rather than the showroom. */}
         <div className="mt-12 overflow-hidden rounded-3xl border border-border">
           <iframe
-            title="Himalayan Furniture Mart location"
-            src="https://www.google.com/maps?q=Huda+Colony,Asif+Nagar,Hyderabad,Telangana+500028&output=embed"
+            title={`${config.name} location`}
+            src={`https://www.google.com/maps?q=${encodeURIComponent(
+              `${config.address.full}, India`
+            )}&z=17&output=embed`}
             width="100%"
             height="420"
             loading="lazy"
