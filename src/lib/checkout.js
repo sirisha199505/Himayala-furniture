@@ -40,10 +40,19 @@ function describe(data) {
   return null;
 }
 
-// items: [{ slug, qty }], customer: { name, email, phone, address, city, state, pincode }
-export function createRazorpayOrder(items, customer) {
+// Start an online payment. items: [{ slug, qty }], customer: { name, email,
+// phone, address, city, state, pincode }.
+//
+// The server decides which gateway runs and says so in the response:
+//   { gateway: "hdfc",     payment_url, order_code, token, test_mode }
+//   { gateway: "razorpay", razorpay_order_id, key_id, amount, … }
+// HDFC is a redirect checkout, Razorpay a modal — see the checkout page.
+export function createPaymentOrder(items, customer) {
   return post("/checkout/create-order", { items, customer });
 }
+
+// Old name, kept so nothing that still imports it breaks.
+export const createRazorpayOrder = createPaymentOrder;
 
 export function verifyPayment(payload) {
   // payload: { razorpay_order_id, razorpay_payment_id, razorpay_signature }

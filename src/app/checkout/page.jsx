@@ -12,7 +12,7 @@ import { useCart } from "@/store/cart";
 import { useCatalog } from "@/components/providers/catalog-provider";
 import { useMounted } from "@/lib/use-mounted";
 import {
-  createRazorpayOrder,
+  createPaymentOrder,
   verifyPayment,
   placeCodOrder,
   loadRazorpay } from
@@ -108,7 +108,29 @@ export default function CheckoutPage() {
   }
 
   async function payOnline() {
-    const order = await createRazorpayOrder(items, form);
+    const order = await createPaymentOrder(items, form);
+
+    // HDFC SmartGateway is a hosted checkout: the customer leaves the site to
+    // pay and the bank redirects them back to the API, which confirms the
+    // payment server-side before sending them on to /checkout/success.
+    if (order.gateway === "hdfc") {
+      if (!order.payment_url) {
+        throw new Error("The payment gateway did not return a payment link. Please try again.");
+      }
+      // Clear the cart BEFORE leaving. The order is already priced and saved
+      // server-side, so keeping the cart would only let a returning customer
+      // re-submit the same basket. If they abandon payment the order sits
+      // unpaid in admin, which is the correct record of what happened.
+      cart.clear();
+      window.location.assign(order.payment_url);
+      return;
+    }
+
+    await payWithRazorpay(order);
+  }
+
+  // Legacy modal flow, still reachable if PAYMENT_GATEWAY is switched back.
+  async function payWithRazorpay(order) {
     const Razorpay = await loadRazorpay();
 
     const rzp = new Razorpay({
@@ -253,7 +275,7 @@ export default function CheckoutPage() {
                 onClick={() => setMethod("online")}
                 icon={<CreditCard size={20} />}
                 title="Pay Online"
-                desc="Card, UPI, Net Banking & Wallets via Razorpay" />
+                desc="Card, UPI, Net Banking & Wallets — secured by HDFC Bank" />
 
               <PayOption
                 active={method === "cod"}

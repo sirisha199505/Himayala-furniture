@@ -19,6 +19,11 @@ const PAYMENT_LABEL = {
   paid: "Paid",
   cod_pending: "COD due",
   created: "Unpaid",
+  // The gateway has the payment but hasn't settled it yet — common on a
+  // redirect checkout where the customer left before we heard back.
+  pending: "Processing",
+  // Paid, but not the amount we priced. Needs a human.
+  review: "Amount mismatch",
   failed: "Payment failed"
 };
 
@@ -26,6 +31,8 @@ const paymentColor = {
   paid: "bg-success/10 text-success",
   cod_pending: "bg-bronze/15 text-walnut",
   created: "bg-beige text-warmbrown",
+  pending: "bg-amber-100 text-amber-700",
+  review: "bg-amber-100 text-amber-700",
   failed: "bg-brand/10 text-brand"
 };
 
@@ -35,6 +42,9 @@ const ORDER_STATUSES = [
 "In Production",
 "Out for Delivery",
 "Delivered",
+// Set automatically when a gateway reports a payment whose amount doesn't
+// match what we priced — needs a human before anything ships.
+"On Hold",
 "Cancelled"];
 
 

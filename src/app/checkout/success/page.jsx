@@ -3,25 +3,69 @@
 import * as React from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CheckCircle2, Package, Loader2, MapPin } from "lucide-react";
+import { CheckCircle2, Package, Loader2, MapPin, XCircle, Clock, AlertTriangle } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/utils";
 import { fetchOrder } from "@/lib/checkout";
 
-const METHOD_LABEL = { cod: "Cash on Delivery", razorpay: "Paid Online" };
+const METHOD_LABEL = { cod: "Cash on Delivery", razorpay: "Paid Online", hdfc: "Paid Online" };
 const PAY_LABEL = {
   paid: "Paid",
   cod_pending: "Pay on delivery",
   created: "Awaiting payment",
+  pending: "Payment processing",
+  review: "Under review",
   failed: "Payment failed"
 };
 
+// This page is where HDFC returns the customer, so it is NOT always good news
+// — they may have cancelled or been declined. The headline comes from the
+// order's real payment status rather than assuming success.
+const OUTCOMES = {
+  paid: {
+    icon: CheckCircle2, tone: "bg-success/10 text-success",
+    title: "Payment successful!",
+    body: "Thank you for your purchase. Your order is confirmed and being processed."
+  },
+  cod_pending: {
+    icon: CheckCircle2, tone: "bg-success/10 text-success",
+    title: "Order placed!",
+    body: "Thank you — your order is confirmed. Pay in cash when it's delivered."
+  },
+  pending: {
+    icon: Clock, tone: "bg-amber-100 text-amber-700",
+    title: "Payment processing",
+    body: "Your bank hasn't confirmed the payment yet. This page updates itself — please don't pay again."
+  },
+  created: {
+    icon: Clock, tone: "bg-amber-100 text-amber-700",
+    title: "Awaiting payment",
+    body: "We haven't received a payment for this order yet. If money has left your account, contact us with the order number and we'll sort it out."
+  },
+  review: {
+    icon: AlertTriangle, tone: "bg-amber-100 text-amber-700",
+    title: "Order under review",
+    body: "We've received a payment but the amount doesn't match this order. Our team will contact you — please don't pay again."
+  },
+  failed: {
+    icon: XCircle, tone: "bg-red-100 text-red-600",
+    title: "Payment not completed",
+    body: "The payment didn't go through and you have not been charged. You can try again, or place the order as Cash on Delivery."
+  }
+};
+
+// How long to keep re-checking a payment the bank hasn't settled yet. Each
+// fetch makes the API re-ask HDFC, so this is a real status refresh.
+const POLL_MS = 4000;
+const POLL_LIMIT = 5;
+
 function SuccessInner() {
   const params = useSearchParams();
-  const orderCode = params.get("order");
-  const token = params.get("t");
-  const cod = params.get("method") === "cod";
+  // `order`/`t` come from the COD and Razorpay paths; `code`/`token` from the
+  // HDFC return redirect. Accept both.
+  const orderCode = params.get("order") || params.get("code");
+  const token = params.get("t") || params.get("token");
 
   const [order, setOrder] = React.useState(null);
   const [state, setState] = React.useState("loading"); // loading | ok | error
@@ -31,29 +75,54 @@ function SuccessInner() {
       setState("error");
       return;
     }
-    fetchOrder(orderCode, token).
-    then((o) => {
-      setOrder(o);
-      setState("ok");
-    }).
-    catch(() => setState("error"));
+
+    let alive = true;
+    let tries = 0;
+    let timer;
+
+    const load = () => {
+      fetchOrder(orderCode, token).
+      then((o) => {
+        if (!alive) return;
+        setOrder(o);
+        setState("ok");
+        // Keep checking while the bank is still deciding.
+        if (["created", "pending"].includes(o.payment_status) && tries < POLL_LIMIT) {
+          tries += 1;
+          timer = setTimeout(load, POLL_MS);
+        }
+      }).
+      catch(() => alive && setState("error"));
+    };
+
+    load();
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
   }, [orderCode, token]);
+
+  const outcome =
+  OUTCOMES[order?.payment_status] ||
+  (state === "loading" ? OUTCOMES.pending : OUTCOMES.created);
+  const OutcomeIcon = outcome.icon;
+  const failed = order?.payment_status === "failed";
 
   return (
     <Container className="py-14 sm:py-20">
       <div className="mx-auto max-w-xl">
         {/* Header */}
         <div className="text-center">
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-success/10 text-success">
-            <CheckCircle2 size={34} />
+          <div className={`mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full ${outcome.tone}`}>
+            <OutcomeIcon size={34} />
           </div>
           <h1 className="font-display text-3xl font-bold text-charcoal sm:text-4xl">
-            {cod ? "Order placed!" : "Payment successful!"}
+            {state === "loading" ? "Checking your payment…" : outcome.title}
           </h1>
           <p className="mt-3 text-warmbrown/80">
-            {cod ?
-            "Thank you — your order is confirmed. Pay in cash when it's delivered." :
-            "Thank you for your purchase. Your order is confirmed and being processed."}
+            {state === "loading" ?
+            "One moment while we confirm this with your bank." :
+            outcome.body}
           </p>
           {orderCode &&
           <div className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-5 py-2.5 text-sm">
@@ -127,11 +196,18 @@ function SuccessInner() {
         }
 
         <p className="mt-6 text-center text-sm text-warmbrown/70">
-          Our team will contact you shortly to arrange delivery and installation.
+          {failed ?
+          "Nothing has been charged. Your cart is still available if you'd like to try again." :
+          "Our team will contact you shortly to arrange delivery and installation."}
         </p>
 
         <div className="mt-8 flex flex-wrap justify-center gap-3">
+          {failed &&
           <Button asChild size="lg">
+              <Link href="/checkout">Try payment again</Link>
+            </Button>
+          }
+          <Button asChild size="lg" variant={failed ? "outline" : undefined}>
             <Link href="/products">Continue Shopping</Link>
           </Button>
           <Button asChild size="lg" variant="outline">
