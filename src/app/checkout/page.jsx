@@ -3,22 +3,14 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2, CreditCard, Truck, ShieldCheck } from "lucide-react";
+import { Loader2, Truck, ShieldCheck } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
-import { formatPrice } from "@/lib/utils";
-import { SITE } from "@/lib/site";
+import { formatPrice, PHONE_INPUT_PROPS } from "@/lib/utils";
 import { useCart } from "@/store/cart";
 import { useCatalog } from "@/components/providers/catalog-provider";
 import { useMounted } from "@/lib/use-mounted";
-import {
-  createPaymentOrder,
-  verifyPayment,
-  placeCodOrder,
-  loadRazorpay } from
-"@/lib/checkout";
-
-const BRAND = "#c54a11";
+import { placeCodOrder } from "@/lib/checkout";
 
 const empty = {
   name: "",
@@ -36,8 +28,6 @@ export default function CheckoutPage() {
   const cart = useCart();
   const { productBySlug } = useCatalog();
   const [form, setForm] = React.useState(empty);
-  const [method, setMethod] = React.useState("online");
-  
   const [status, setStatus] = React.useState("idle"); // idle | processing
   const [error, setError] = React.useState("");
   const [pin, setPin] = React.useState({ status: "idle", msg: "" }); // idle|loading|ok|error
@@ -92,81 +82,15 @@ export default function CheckoutPage() {
     }
     setStatus("processing");
     try {
-      if (method === "cod") {
-        const { order_code, token } = await placeCodOrder(items, form);
-        cart.clear();
-        router.push(
-          `/checkout/success?order=${encodeURIComponent(order_code)}&t=${encodeURIComponent(token)}&method=cod`
-        );
-        return;
-      }
-      await payOnline();
+      const { order_code, token } = await placeCodOrder(items, form);
+      cart.clear();
+      router.push(
+        `/checkout/success?order=${encodeURIComponent(order_code)}&t=${encodeURIComponent(token)}`
+      );
     } catch (err) {
       setError(err?.message || "Something went wrong. Please try again.");
       setStatus("idle");
     }
-  }
-
-  async function payOnline() {
-    const order = await createPaymentOrder(items, form);
-
-    // HDFC SmartGateway is a hosted checkout: the customer leaves the site to
-    // pay and the bank redirects them back to the API, which confirms the
-    // payment server-side before sending them on to /checkout/success.
-    if (order.gateway === "hdfc") {
-      if (!order.payment_url) {
-        throw new Error("The payment gateway did not return a payment link. Please try again.");
-      }
-      // Clear the cart BEFORE leaving. The order is already priced and saved
-      // server-side, so keeping the cart would only let a returning customer
-      // re-submit the same basket. If they abandon payment the order sits
-      // unpaid in admin, which is the correct record of what happened.
-      cart.clear();
-      window.location.assign(order.payment_url);
-      return;
-    }
-
-    await payWithRazorpay(order);
-  }
-
-  // Legacy modal flow, still reachable if PAYMENT_GATEWAY is switched back.
-  async function payWithRazorpay(order) {
-    const Razorpay = await loadRazorpay();
-
-    const rzp = new Razorpay({
-      key: order.key_id,
-      amount: order.amount,
-      currency: order.currency,
-      name: SITE.name,
-      description: `Order ${order.order_code}`,
-      order_id: order.razorpay_order_id,
-      prefill: order.prefill || { name: form.name, email: form.email, contact: form.phone },
-      theme: { color: BRAND },
-      handler: async (response) => {
-        try {
-          await verifyPayment({
-            razorpay_order_id: response.razorpay_order_id,
-            razorpay_payment_id: response.razorpay_payment_id,
-            razorpay_signature: response.razorpay_signature
-          });
-          cart.clear();
-          router.push(
-            `/checkout/success?order=${encodeURIComponent(order.order_code)}&t=${encodeURIComponent(order.token)}`
-          );
-        } catch (err) {
-          setError(err?.message || "Payment verification failed. Contact us with your payment id.");
-          setStatus("idle");
-        }
-      },
-      modal: {
-        ondismiss: () => setStatus("idle")
-      }
-    });
-    rzp.on("payment.failed", (resp) => {
-      setError(resp?.error?.description || "Payment failed. Please try again.");
-      setStatus("idle");
-    });
-    rzp.open();
   }
 
   if (!mounted) return null;
@@ -209,7 +133,13 @@ export default function CheckoutPage() {
             </h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Full Name" name="name" form={form} set={set} />
-              <Field label="Phone" name="phone" type="tel" form={form} set={set} />
+              <Field
+                label="Mobile Number"
+                name="phone"
+                placeholder="10-digit mobile number"
+                inputProps={PHONE_INPUT_PROPS}
+                form={form}
+                set={set} />
               <Field
                 label="Email"
                 name="email"
@@ -269,21 +199,16 @@ export default function CheckoutPage() {
             <h2 className="mb-4 font-display text-lg font-semibold text-charcoal">
               Payment Method
             </h2>
-            <div className="space-y-3">
-              <PayOption
-                active={method === "online"}
-                onClick={() => setMethod("online")}
-                icon={<CreditCard size={20} />}
-                title="Pay Online"
-                desc="Card, UPI, Net Banking & Wallets — secured by HDFC Bank" />
-
-              <PayOption
-                active={method === "cod"}
-                onClick={() => setMethod("cod")}
-                icon={<Truck size={20} />}
-                title="Cash on Delivery"
-                desc="Pay when your furniture is delivered" />
-
+            <div className="flex items-center gap-3 rounded-xl border border-brand bg-brand/5 p-4">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+                <Truck size={20} />
+              </span>
+              <span className="flex-1">
+                <span className="block font-semibold text-charcoal">Cash on Delivery</span>
+                <span className="block text-xs text-warmbrown/70">
+                  Pay in cash when your furniture is delivered. No advance payment needed.
+                </span>
+              </span>
             </div>
           </section>
         </div>
@@ -319,13 +244,11 @@ export default function CheckoutPage() {
 
               {processing ?
               <><Loader2 className="animate-spin" size={18} /> Processing…</> :
-              method === "cod" ?
-              `Place Order · ${formatPrice(subtotal)}` :
-              `Pay ${formatPrice(subtotal)}`}
+              `Place Order · ${formatPrice(subtotal)}`}
             </Button>
 
             <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted">
-              <ShieldCheck size={14} /> Secure checkout
+              <ShieldCheck size={14} /> Pay on delivery · no online payment required
             </p>
           </div>
         </aside>
@@ -334,7 +257,7 @@ export default function CheckoutPage() {
 
 }
 
-function Field({ label, name, type = "text", required = true, form, set, className }) {
+function Field({ label, name, type = "text", required = true, placeholder, inputProps, form, set, className }) {
   return (
     <div className={className}>
       <label htmlFor={name} className="mb-1.5 block text-sm font-medium text-charcoal">
@@ -345,41 +268,12 @@ function Field({ label, name, type = "text", required = true, form, set, classNa
         name={name}
         type={type}
         required={required}
+        placeholder={placeholder}
+        {...inputProps}
         value={form[name]}
         onChange={(e) => set(name, e.target.value)}
         className="w-full rounded-xl border border-border bg-ivory px-4 py-2.5 text-sm outline-none focus:border-brand" />
 
     </div>);
-
-}
-
-function PayOption({ active, onClick, icon, title, desc }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`flex w-full items-center gap-3 rounded-xl border p-4 text-left transition-all ${
-      active ?
-      "border-brand bg-brand/5" :
-      "border-border hover:border-brand/40"}`
-      }>
-
-      <span
-        className={`flex h-10 w-10 items-center justify-center rounded-full ${
-        active ? "bg-brand text-white" : "bg-beige text-warmbrown"}`
-        }>
-
-        {icon}
-      </span>
-      <span className="flex-1">
-        <span className="block font-semibold text-charcoal">{title}</span>
-        <span className="block text-xs text-warmbrown/70">{desc}</span>
-      </span>
-      <span
-        className={`h-4 w-4 rounded-full border-2 ${
-        active ? "border-brand bg-brand" : "border-border"}`
-        } />
-
-    </button>);
 
 }

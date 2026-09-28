@@ -75,6 +75,56 @@ function productSummary(r) {
   return "—";
 }
 
+// One-line delivery address: street, city, state – pincode.
+function deliveryAddress(r) {
+  const place = [r.city, r.state].filter(Boolean).join(", ");
+  const parts = [r.address, place].filter(Boolean).join(", ");
+  return [parts, r.pincode].filter(Boolean).join(" – ") || "";
+}
+
+// Read-only panel in the order dialog: everything needed to deliver it.
+function DeliveryPanel({ values }) {
+  const items = values.lineItems || values.line_items || [];
+  const address = deliveryAddress(values);
+  return (
+    <div className="space-y-4 rounded-xl border border-border bg-beige/40 p-4 text-sm">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">Mobile</p>
+          {values.phone ?
+          <a href={`tel:${values.phone}`} className="font-medium text-brand hover:underline">
+              {values.phone}
+            </a> :
+          <p className="text-muted">Not provided</p>}
+        </div>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">Email</p>
+          <p className="break-all text-charcoal">{values.email || "—"}</p>
+        </div>
+      </div>
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted">Delivery address</p>
+        <p className="whitespace-pre-line text-charcoal">{address || "Not provided"}</p>
+      </div>
+      {Array.isArray(items) && items.length > 0 &&
+      <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">Products</p>
+          <ul className="mt-1 space-y-1">
+            {items.map((li, i) =>
+          <li key={li.slug || i} className="flex justify-between gap-3">
+                <span className="text-charcoal">
+                  {li.name} <span className="text-muted">× {li.qty}</span>
+                </span>
+                <span className="shrink-0 text-charcoal">{formatPrice((li.price || 0) * (li.qty || 1))}</span>
+              </li>
+          )}
+          </ul>
+        </div>
+      }
+    </div>);
+
+}
+
 export default function AdminOrders() {
   return (
     <EntityManager
@@ -86,7 +136,30 @@ export default function AdminOrders() {
       filters={ORDER_FILTERS}
       columns={[
       { key: "code", label: "Order" },
-      { key: "customer", label: "Customer" },
+      {
+        key: "customer",
+        label: "Customer",
+        render: (r) =>
+        <div className="min-w-0">
+            <p className="line-clamp-1 text-charcoal">{r.customer}</p>
+            {r.phone &&
+          <a href={`tel:${r.phone}`} className="text-xs text-brand hover:underline">
+                {r.phone}
+              </a>
+          }
+          </div>
+
+      },
+      {
+        key: "address",
+        label: "Deliver To",
+        render: (r) => {
+          const a = deliveryAddress(r);
+          return a ?
+          <span className="line-clamp-2 max-w-xs text-warmbrown" title={a}>{a}</span> :
+          <span className="text-muted">—</span>;
+        }
+      },
       {
         key: "products",
         label: "Products",
@@ -121,6 +194,13 @@ export default function AdminOrders() {
       fields={[
       { name: "code", label: "Order Code", readOnly: true },
       { name: "customer", label: "Customer", readOnly: true },
+      {
+        name: "delivery",
+        label: "Contact & Delivery",
+        type: "custom",
+        full: true,
+        render: ({ record }) => <DeliveryPanel values={record || {}} />
+      },
       { name: "items", label: "Qty", type: "number", readOnly: true },
       { name: "total", label: "Total (₹)", type: "number", readOnly: true },
       {

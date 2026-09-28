@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { whatsappLink } from "@/lib/site";
 import { createEnquiry } from "@/lib/api";
+import { PHONE_INPUT_PROPS } from "@/lib/utils";
 
 export function EnquiryDialog({
   trigger,
@@ -96,10 +97,10 @@ export function EnquiryDialog({
               <Field label="Full Name" name="name" placeholder="Your name" />
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field
-                label="Phone"
+                label="Mobile Number"
                 name="phone"
-                type="tel"
-                placeholder="+91 ..." />
+                placeholder="10-digit mobile number"
+                inputProps={PHONE_INPUT_PROPS} />
               
                 <Field
                 label="Email"
@@ -166,7 +167,8 @@ function Field({
   name,
   type = "text",
   placeholder,
-  required = true
+  required = true,
+  inputProps
 
 }) {
   return (
@@ -183,6 +185,7 @@ function Field({
         type={type}
         required={required}
         placeholder={placeholder}
+        {...inputProps}
         className="w-full rounded-xl border border-border bg-ivory px-4 py-3 text-sm outline-none transition-colors focus:border-brand" />
       
     </div>);

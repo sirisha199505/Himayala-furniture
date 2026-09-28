@@ -34,3 +34,18 @@ export function readingTime(text) {
   const words = text.trim().split(/\s+/).length;
   return Math.max(1, Math.round(words / 200));
 }
+
+// Indian mobile numbers: exactly 10 digits, starting 6–9. Spread onto a phone
+// <input>; onInput strips anything that isn't a digit (spaces, +91, letters)
+// and caps the length, so the field can never hold more than 10 digits.
+export const PHONE_INPUT_PROPS = {
+  type: "tel",
+  inputMode: "numeric",
+  autoComplete: "tel-national",
+  maxLength: 10,
+  pattern: "[6-9][0-9]{9}",
+  title: "Enter a valid 10-digit mobile number",
+  onInput: (e) => {
+    e.currentTarget.value = e.currentTarget.value.replace(/\D/g, "").slice(0, 10);
+  }
+};

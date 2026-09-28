@@ -592,7 +592,10 @@ function EntityForm({
               value: values[f.name],
               onChange: (v) => set(f.name, v),
               values,
-              set
+              set,
+              // The full row being edited, for display-only panels that need
+              // columns the form doesn't edit (e.g. an order's address).
+              record: initial
             }) :
             f.type === "select" ?
             <select

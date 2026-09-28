@@ -5,6 +5,7 @@ import { Check, Loader2, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { whatsappLink } from "@/lib/store-config";
 import { createEnquiry } from "@/lib/api";
+import { PHONE_INPUT_PROPS } from "@/lib/utils";
 
 const subjects = [
 "General Enquiry",
@@ -72,7 +73,11 @@ export function ContactForm({ whatsappHref }) {
       <div className="mt-6 space-y-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Full Name" name="name" placeholder="Your name" />
-          <Field label="Phone" name="phone" type="tel" placeholder="+91 ..." />
+          <Field
+            label="Mobile Number"
+            name="phone"
+            placeholder="10-digit mobile number"
+            inputProps={PHONE_INPUT_PROPS} />
         </div>
         <Field
           label="Email"
@@ -134,7 +139,8 @@ function Field({
   name,
   type = "text",
   placeholder,
-  required = true
+  required = true,
+  inputProps
 
 }) {
   return (
@@ -148,6 +154,7 @@ function Field({
         type={type}
         required={required}
         placeholder={placeholder}
+        {...inputProps}
         className="w-full rounded-xl border border-border bg-ivory px-4 py-3 text-sm outline-none transition-all placeholder:text-muted/70 focus:border-brand focus:bg-surface focus:ring-2 focus:ring-brand/15" />
       
     </div>);
