@@ -3,8 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import {
-  Sofa, Images, Inbox, Newspaper,
-  ArrowUpRight, UserRound, ShoppingCart } from
+  Sofa, Inbox, ArrowUpRight, UserRound, ShoppingCart } from
 "lucide-react";
 import { useAdminData } from "@/store/admin-data";
 import { useAdminAuth, useCan } from "@/store/admin-auth";
@@ -27,8 +26,6 @@ const LEAD_STATUS_COLOR = {
 
 const TILE_MODULES = {
   products: "products",
-  gallery: "gallery",
-  blogs: "blogs",
   leads: "leads",
   orders: "orders",
   customers: "customers"
@@ -47,7 +44,7 @@ export default function AdminDashboard() {
 
   React.useEffect(() => {
     if (!mounted) return;
-    ["products", "gallery", "blogs", "leads"].
+    ["products", "leads"].
     filter((e) => can(TILE_MODULES[e])).
     forEach((e) => load(e));
   }, [mounted, load, can]);
@@ -66,8 +63,6 @@ export default function AdminDashboard() {
 
   const counts = {
     products: (data.products ?? []).length,
-    gallery: (data.gallery ?? []).length,
-    blogs: (data.blogs ?? []).length,
     leads: (data.leads ?? []).length
   };
 
@@ -75,9 +70,7 @@ export default function AdminDashboard() {
   // no figure that page carried was lost.
   const stats = [
   { key: "products", label: "Products", value: counts.products, icon: Sofa, href: "/admin/products", trend: "+3 this month" },
-  { key: "gallery", label: "Gallery Images", value: counts.gallery, icon: Images, href: "/admin/gallery", trend: "+5 this month" },
   { key: "leads", label: "New Leads", value: counts.leads, icon: Inbox, href: "/admin/leads", trend: "+12 this week" },
-  { key: "blogs", label: "Blog Posts", value: counts.blogs, icon: Newspaper, href: "/admin/blogs", trend: "+1 this month" },
   {
     key: "orders",
     label: "Orders",
@@ -105,7 +98,7 @@ export default function AdminDashboard() {
         description="Here's what's happening with Himalayan Furniture Mart today." />
 
       {/* Content stats */}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         {stats.map((s) =>
         <Link
           key={s.label}

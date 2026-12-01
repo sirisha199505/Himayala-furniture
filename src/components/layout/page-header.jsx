@@ -56,16 +56,16 @@ export function PageHeader({
 }) {
   return (
     <section className="border-b border-border bg-beige/50">
-      <Container className="py-10 sm:py-14">
+      <Container className="py-6 sm:py-8">
         <Breadcrumbs items={crumbs} />
-        <div className="mt-5 max-w-3xl">
+        <div className="mt-3 max-w-3xl">
           {eyebrow &&
           <Reveal>
-              <p className="eyebrow mb-3">{eyebrow}</p>
+              <p className="eyebrow mb-2">{eyebrow}</p>
             </Reveal>
           }
           <Reveal delay={0.05}>
-            <h1 className="text-balance font-display text-4xl font-bold leading-tight text-charcoal sm:text-5xl">
+            <h1 className="text-balance font-display text-3xl font-bold leading-tight text-charcoal sm:text-4xl">
               {title}
             </h1>
           </Reveal>

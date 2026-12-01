@@ -14,7 +14,6 @@ import {
 import { Rating } from "@/components/ui/rating";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { EnquiryDialog } from "@/components/product/enquiry-dialog";
 import { BuyActions } from "@/components/product/buy-actions";
 
 export function QuickView({
@@ -32,6 +31,7 @@ export function QuickView({
             <Image
               src={product.images[active]}
               alt={product.name}
+              quality={90}
               fill
               sizes="(max-width: 640px) 100vw, 50vw"
               className="object-cover" />
@@ -86,15 +86,9 @@ export function QuickView({
 
             <div className="mt-auto pt-5">
               <div className="mb-3 flex items-end gap-2">
-                {product.price > 0 ?
                 <span className="text-2xl font-semibold text-charcoal">
-                    {formatPrice(product.price)}
-                  </span> :
-
-                <span className="text-xl font-semibold text-brand">
-                    Price on Request
-                  </span>
-                }
+                  {formatPrice(product.price)}
+                </span>
                 {product.mrp && product.mrp > product.price &&
                 <span className="pb-1 text-sm text-muted line-through">
                     {formatPrice(product.mrp)}
@@ -114,26 +108,9 @@ export function QuickView({
                   size="md"
                   className="sm:flex-col lg:flex-row" />
 
-                <div className="flex flex-col gap-2 lg:flex-row">
-                  <EnquiryDialog
-                    productName={product.name}
-                    trigger={
-                    <Button
-                      variant={
-                      product.price > 0 && product.inStock !== false ?
-                      "outline" :
-                      "primary"
-                      }
-                      className="flex-1 px-5">
-
-                        Enquire Now
-                      </Button>
-                    } />
-
-                  <Button asChild variant="outline" className="flex-1 px-5">
-                    <Link href={`/products/${product.slug}`}>Full Details</Link>
-                  </Button>
-                </div>
+                <Button asChild variant="outline" className="w-full px-5">
+                  <Link href={`/products/${product.slug}`}>Full Details</Link>
+                </Button>
               </div>
             </div>
           </div>

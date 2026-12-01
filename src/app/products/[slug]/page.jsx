@@ -6,26 +6,23 @@ import {
   ShieldCheck,
   Wrench,
   Ruler,
-  Check,
-  MessageCircle,
-  FileText } from
+  Check } from
 "lucide-react";
 import { getProduct, getProducts, getCategories } from "@/lib/catalog";
 import { formatPrice } from "@/lib/utils";
-import { whatsappLink } from "@/lib/site";
+import { OpenChatButton } from "@/components/chat/chat-widget";
 import { Container } from "@/components/layout/container";
 import { Breadcrumbs } from "@/components/layout/page-header";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Rating } from "@/components/ui/rating";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductMediaProvider } from "@/components/product/product-media";
 import { FinishSelector } from "@/components/product/finish-selector";
 import { ProductActions } from "@/components/product/product-actions";
 import { ProductSlider } from "@/components/product/product-slider";
-import { EnquiryDialog } from "@/components/product/enquiry-dialog";
 import { BuyActions } from "@/components/product/buy-actions";
+import { CatalogueLink, isMbmProduct } from "@/components/product/catalogue-link";
 import { JsonLd } from "@/components/seo/json-ld";
 import { productLd, breadcrumbLd, pageMeta } from "@/lib/seo";
 
@@ -92,7 +89,7 @@ export default async function ProductPage({
         } />
       
 
-      <Container className="py-6">
+      <Container className="py-4">
         <Breadcrumbs
           items={[
           { name: "Home", href: "/" },
@@ -106,11 +103,11 @@ export default async function ProductPage({
         
       </Container>
 
-      <Container className="pb-16">
+      <Container className="pb-10 sm:pb-12">
         <ProductMediaProvider>
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-14">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-10">
           {/* Gallery */}
-          <div className="lg:sticky lg:top-28 lg:self-start">
+          <div className="lg:sticky lg:top-24 lg:self-start">
             <ProductGallery images={product.images} name={product.name} />
           </div>
 
@@ -129,7 +126,7 @@ export default async function ProductPage({
               }
             </div>
 
-            <h1 className="font-display text-3xl font-bold leading-tight text-charcoal sm:text-4xl">
+            <h1 className="font-display text-2xl font-bold leading-tight text-charcoal sm:text-3xl">
               {product.name}
             </h1>
 
@@ -138,26 +135,18 @@ export default async function ProductPage({
             </div>
 
             <div className="mt-5 flex flex-wrap items-end gap-3">
-              {product.price > 0 ?
+              <span className="font-sans text-3xl font-bold text-charcoal tabular-nums">
+                {formatPrice(product.price)}
+              </span>
+              {discount > 0 &&
               <>
-                  <span className="font-sans text-3xl font-bold text-charcoal tabular-nums">
-                    {formatPrice(product.price)}
+                  <span className="pb-1 text-lg text-muted line-through">
+                    {formatPrice(product.mrp)}
                   </span>
-                  {discount > 0 &&
-                <>
-                      <span className="pb-1 text-lg text-muted line-through">
-                        {formatPrice(product.mrp)}
-                      </span>
-                      <Badge variant="gold" className="mb-1.5">
-                        Save {discount}%
-                      </Badge>
-                    </>
-                }
-                </> :
-
-              <span className="font-display text-3xl font-bold text-brand">
-                  Price on Request
-                </span>
+                  <Badge variant="gold" className="mb-1.5">
+                    Save {discount}%
+                  </Badge>
+                </>
               }
             </div>
             <p className="mt-1 text-sm text-muted">
@@ -190,47 +179,18 @@ export default async function ProductPage({
             </dl>
 
             {/* CTAs */}
-            <div className="mt-7 space-y-3">
+            <div className="mt-5 space-y-3">
               <BuyActions
                 slug={product.slug}
                 price={product.price}
                 inStock={product.inStock !== false} />
 
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <EnquiryDialog
-                  productName={product.name}
-                  trigger={
-                  <Button size="lg" variant="outline" className="flex-1 px-5">
-                      Enquire Now
-                    </Button>
-                  } />
-                
-                <EnquiryDialog
-                  productName={product.name}
-                  intent="Quote Request"
-                  trigger={
-                  <Button size="lg" variant="outline" className="flex-1 px-5">
-                      <FileText size={18} /> Request Quote
-                    </Button>
-                  } />
-                
-              </div>
-              <Button asChild size="lg" variant="whatsapp" className="w-full">
-                <a
-                  href={whatsappLink(
-                    `Hi, I'm interested in the ${product.name}. Please share details.`
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer">
-                  
-                  <MessageCircle size={18} /> Chat on WhatsApp
-                </a>
-              </Button>
+              <OpenChatButton size="lg" variant="outline" className="w-full" />
               <ProductActions slug={product.slug} />
             </div>
 
             {/* Trust row */}
-            <div className="mt-7 grid grid-cols-3 gap-3 rounded-2xl border border-border bg-surface p-4 text-center">
+            <div className="mt-5 grid grid-cols-3 gap-2 rounded-2xl border border-border bg-surface p-4 text-center">
               <Trust icon={<Truck size={20} />} label="Free Delivery" />
               <Trust icon={<Wrench size={20} />} label="Expert Install" />
               <Trust icon={<ShieldCheck size={20} />} label="Warranty" />
@@ -240,7 +200,7 @@ export default async function ProductPage({
         </ProductMediaProvider>
 
         {/* Detail sections */}
-        <div className="mt-16 grid grid-cols-1 gap-10 lg:grid-cols-3">
+        <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
           <div className="lg:col-span-2">
             <h2 className="font-display text-2xl font-semibold text-charcoal">
               Specifications
@@ -274,6 +234,7 @@ export default async function ProductPage({
                 </div>
               }
             </dl>
+            {isMbmProduct(product) && <CatalogueLink className="mt-5" />}
           </div>
 
           <div className="space-y-4">
@@ -309,13 +270,13 @@ export default async function ProductPage({
       </Container>
 
       {/* Related */}
-      <section className="bg-beige/60 py-16">
+      <section className="bg-beige/60 py-10 sm:py-12">
         <Container>
           <SectionHeading
             eyebrow="You may also like"
             title="Related Products"
             align="left"
-            className="mb-12" />
+            className="mb-6" />
           
           <ProductSlider products={relatedList} />
         </Container>

@@ -3,10 +3,10 @@
 import * as React from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { MessageCircle, ArrowUp } from "lucide-react";
-import { DEFAULT_STORE_CONFIG, whatsappLink } from "@/lib/store-config";
+import { ArrowUp } from "lucide-react";
+import { ChatLauncher, ChatPanel } from "@/components/chat/chat-widget";
 
-export function FloatingActions({ config = DEFAULT_STORE_CONFIG }) {
+export function FloatingActions() {
   const pathname = usePathname();
   const [showTop, setShowTop] = React.useState(false);
 
@@ -35,19 +35,9 @@ export function FloatingActions({ config = DEFAULT_STORE_CONFIG }) {
         }
       </AnimatePresence>
 
-      {/* The call button was removed from this rail — WhatsApp is the one
-          floating contact action now. The phone number is still reachable from
-          the header and footer, so nothing is lost. */}
-      <a
-        href={whatsappLink(config)}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Chat on WhatsApp"
-        className="relative flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-elevated transition-transform hover:scale-110">
-        
-        <span className="absolute inset-0 animate-ping rounded-full bg-[#25D366] opacity-30" />
-        <MessageCircle size={26} />
-      </a>
+      {/* The AI shopping assistant replaced the WhatsApp button here. */}
+      <ChatLauncher />
+      <ChatPanel />
     </div>);
 
 }

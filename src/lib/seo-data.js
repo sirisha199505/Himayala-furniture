@@ -54,7 +54,7 @@ export async function getSeoEntry(path) {
  * that can't be edited.
  *
  *   export async function generateMetadata() {
- *     return seoMeta("/gallery", { title: "Gallery", description: "…" });
+ *     return seoMeta("/faq", { title: "FAQ", description: "…" });
  *   }
  */
 export async function seoMeta(path, fallback) {

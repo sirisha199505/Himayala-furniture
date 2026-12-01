@@ -3,11 +3,11 @@
 import * as React from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CheckCircle2, Package, Loader2, MapPin, Truck } from "lucide-react";
+import { CheckCircle2, Package, Loader2, Clock } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
-import { formatPrice } from "@/lib/utils";
-import { fetchOrder } from "@/lib/checkout";
+import { OrderDetails, OrderTimeline } from "@/components/account/order-tracking";
+import { fetchOrder } from "@/lib/shop-api";
 
 function SuccessInner() {
   const params = useSearchParams();
@@ -35,19 +35,27 @@ function SuccessInner() {
     };
   }, [orderCode, token]);
 
+  // The API confirms payment with Razorpay itself; until it has, say so
+  // rather than claiming the order is paid.
+  const isTest = order?.paymentStatus === "test";
+  const paid = order?.paymentStatus === "paid" || isTest;
+
   return (
-    <Container className="py-14 sm:py-20">
+    <Container className="py-8 sm:py-12">
       <div className="mx-auto max-w-xl">
-        {/* Header */}
         <div className="text-center">
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-success/10 text-success">
-            <CheckCircle2 size={34} />
+          <div className={`mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full ${paid || !order ? "bg-success/10 text-success" : "bg-bronze/15 text-walnut"}`}>
+            {paid || !order ? <CheckCircle2 size={34} /> : <Clock size={34} />}
           </div>
           <h1 className="font-display text-3xl font-bold text-charcoal sm:text-4xl">
-            Order placed!
+            {order && !paid ? "Confirming your payment" : "Order confirmed!"}
           </h1>
           <p className="mt-3 text-warmbrown/80">
-            Thank you — your order is confirmed. Pay in cash when it's delivered.
+            {order && !paid ?
+            "We're waiting for the bank to confirm your payment. This page will show it once it does — you'll also get an email." :
+            isTest ?
+            "TEST ORDER — placed in test mode, no payment was taken. Track it below or under My Orders." :
+            "Thank you — your payment was received and your order is confirmed."}
           </p>
           {orderCode &&
           <div className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-5 py-2.5 text-sm">
@@ -58,7 +66,6 @@ function SuccessInner() {
           }
         </div>
 
-        {/* Order details */}
         {state === "loading" &&
         <div className="mt-8 flex items-center justify-center gap-2 text-muted">
             <Loader2 className="animate-spin" size={18} /> Loading your order…
@@ -66,62 +73,24 @@ function SuccessInner() {
         }
 
         {state === "ok" && order &&
-        <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-surface">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-6 py-4">
-              <span className="text-sm font-semibold uppercase tracking-wide text-warmbrown/70">
-                Order Details
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-beige px-2.5 py-1 text-xs font-medium text-warmbrown">
-                <Truck size={13} /> Cash on Delivery
-              </span>
-            </div>
-
-            <ul className="divide-y divide-border px-6">
-              {(order.line_items || []).map((li) =>
-            <li key={li.slug} className="flex justify-between gap-3 py-3 text-sm">
-                  <span className="min-w-0 text-charcoal">
-                    {li.name} <span className="text-muted">× {li.qty}</span>
-                  </span>
-                  <span className="shrink-0 font-medium text-charcoal">
-                    {formatPrice(li.price * li.qty)}
-                  </span>
-                </li>
-            )}
-            </ul>
-
-            <div className="flex justify-between border-t border-border px-6 py-4">
-              <span className="font-semibold text-charcoal">Amount payable on delivery</span>
-              <span className="font-bold text-charcoal">{formatPrice(order.total)}</span>
-            </div>
-
-            {order.customer &&
-          <div className="border-t border-border px-6 py-4">
-                <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-warmbrown/70">
-                  <MapPin size={13} /> Delivery to
-                </p>
-                <p className="text-sm text-charcoal">{order.customer.name}</p>
-                <p className="text-sm text-warmbrown/80">
-                  {[order.customer.address, order.customer.city, order.customer.state, order.customer.pincode].
-                filter(Boolean).join(", ")}
-                </p>
-                {order.customer.phone &&
-            <p className="text-sm text-warmbrown/80">{order.customer.phone}</p>
-            }
-              </div>
+        <>
+            {paid &&
+          <section className="mt-8 rounded-2xl border border-border bg-surface p-6">
+                <OrderTimeline tracking={order.tracking} />
+              </section>
           }
-          </div>
+            <div className="mt-6">
+              <OrderDetails order={order} totalLabel={paid && !isTest ? "Total paid" : "Order total"} />
+            </div>
+          </>
         }
-
-        <p className="mt-6 text-center text-sm text-warmbrown/70">
-          Our team will contact you shortly to arrange delivery and installation.
-        </p>
 
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Button asChild size="lg">
-            <Link href="/products">Continue Shopping</Link>
+            <Link href={orderCode ? `/account/orders/${encodeURIComponent(orderCode)}` : "/account"}>Track this order</Link>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <Link href="/">Back to Home</Link>
+            <Link href="/products">Continue Shopping</Link>
           </Button>
         </div>
       </div>

@@ -16,7 +16,7 @@ export async function FaqPreview() {
   const faqs = await getFaqs();
   const top = faqs.slice(0, 5);
   return (
-    <section className="py-16 sm:py-20">
+    <section className="py-10 sm:py-14">
       <Container className="grid grid-cols-1 gap-12 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <Reveal>

@@ -33,12 +33,12 @@ export const ProductSlider = React.forwardRef(function ProductSlider(
       }
       <div
         ref={ref}
-        className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 no-scrollbar">
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 sm:gap-4 no-scrollbar">
 
         {products.map((p) =>
         <div
           key={p.slug}
-          className="w-[78%] shrink-0 snap-start sm:w-[44%] lg:w-[31%] xl:w-[23.5%]">
+          className="w-[62%] shrink-0 snap-start sm:w-[40%] md:w-[31%] lg:w-[23.5%] xl:w-[19%]">
 
             <ProductCard product={p} />
           </div>

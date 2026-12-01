@@ -14,13 +14,13 @@ export function BestSellersCarousel({ products }) {
 
   return (
     <>
-      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+      <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
         <div className="max-w-xl">
           <Reveal>
-            <p className="eyebrow mb-3">Best Sellers</p>
+            <p className="eyebrow mb-2">Best Sellers</p>
           </Reveal>
           <Reveal delay={0.05}>
-            <h2 className="text-balance font-display text-3xl font-semibold leading-tight text-charcoal sm:text-4xl">
+            <h2 className="text-balance font-display text-2xl font-semibold leading-tight text-charcoal sm:text-3xl lg:text-[2.25rem]">
               Loved by thousands of homes
             </h2>
           </Reveal>
@@ -43,7 +43,7 @@ export function BestSellersCarousel({ products }) {
         </div>
       </div>
 
-      <div className="mt-12">
+      <div className="mt-6 sm:mt-8">
         <ProductSlider ref={sliderRef} products={products} showNav={false} />
       </div>
     </>);

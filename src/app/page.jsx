@@ -1,12 +1,10 @@
 import { HeroCarousel } from "@/components/home/hero-carousel";
 import { TrustBar } from "@/components/home/trust-bar";
+import { ComboShowcase } from "@/components/home/combo-showcase";
 import { CategoryGrid } from "@/components/home/category-grid";
-import { FeaturedCollections } from "@/components/home/featured-collections";
+import { BedTypes } from "@/components/home/bed-types";
 import { WhyUs } from "@/components/home/why-us";
-import { PromiseBanner } from "@/components/home/promise-banner";
 import { BestSellers } from "@/components/home/best-sellers";
-import { GalleryPreview } from "@/components/home/gallery-preview";
-import { Inspiration } from "@/components/home/inspiration";
 import { Testimonials } from "@/components/home/testimonials";
 import { FaqPreview } from "@/components/home/faq-preview";
 import { FinalCta } from "@/components/home/final-cta";
@@ -41,15 +39,14 @@ export default async function HomePage() {
   return (
     <>
       <JsonLd data={faqLd(faqs.slice(0, 5))} />
+      <h1 className="sr-only">Himalayan Furniture Mart — beds, wardrobes, sofas, combo sets and office chairs online</h1>
       <HeroCarousel />
+      <ComboShowcase />
       <TrustBar />
       <CategoryGrid />
-      <FeaturedCollections />
-      <WhyUs />
-      <PromiseBanner />
       <BestSellers />
-      <GalleryPreview />
-      <Inspiration />
+      <BedTypes />
+      <WhyUs />
       <Testimonials items={testimonials} />
       <FaqPreview />
       <FinalCta />

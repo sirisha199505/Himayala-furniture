@@ -46,7 +46,7 @@ export default function WishlistPage() {
       </div>
 
       {mounted && products.length === 0 ?
-      <div className="mt-10 flex flex-col items-center justify-center rounded-3xl border border-dashed border-border py-24 text-center">
+      <div className="mt-6 flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-14 text-center">
           <span className="flex h-16 w-16 items-center justify-center rounded-full bg-beige text-brand">
             <Heart size={30} />
           </span>
@@ -64,7 +64,7 @@ export default function WishlistPage() {
           </Button>
         </div> :
 
-      <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-4">
           {products.map(
           (p) => p && <ProductCard key={p.slug} product={p} removeFromWishlistOnAdd />
         )}

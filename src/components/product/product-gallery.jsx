@@ -2,8 +2,10 @@
 
 import * as React from "react";
 import Image from "next/image";
+import { ChevronLeft, ChevronRight, Expand } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useProductMedia } from "@/components/product/product-media";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 // Renders through Next's optimizer (fast, responsive) but falls back to a plain
 // browser-loaded <img> if optimization fails — e.g. a pasted image URL that is
@@ -30,6 +32,7 @@ function SmartImage({ src, alt, className, sizes, priority, style }) {
     <Image
       src={src}
       alt={alt}
+      quality={90}
       fill
       priority={priority}
       sizes={sizes}
@@ -47,6 +50,7 @@ export function ProductGallery({
 }) {
   const { currentSrc, setCurrentSrc } = useProductMedia();
   const [zoom, setZoom] = React.useState(false);
+  const [full, setFull] = React.useState(false);
   const [pos, setPos] = React.useState({ x: 50, y: 50 });
 
   const gallery = Array.isArray(images) ? images.filter(Boolean) : [];
@@ -84,11 +88,46 @@ export function ProductGallery({
 
   }
 
+  const index = Math.max(0, pics.indexOf(current));
+  const step = (dir) => selectThumb(pics[(index + dir + pics.length) % pics.length]);
+
+  // Amazon-style: the whole product on white (never cropped), thumbnails in a
+  // row underneath, and a full-view viewer to flip through every photo.
   return (
-    <div className="flex flex-col-reverse gap-4 sm:flex-row">
-      {/* Thumbnails */}
-      <div className="flex gap-3 sm:flex-col">
-        {pics.map((src, i) =>
+    <div>
+      <div
+        className="relative aspect-square cursor-zoom-in overflow-hidden rounded-3xl border border-border bg-white"
+        onMouseEnter={() => setZoom(true)}
+        onMouseLeave={() => setZoom(false)}
+        onMouseMove={onMove}
+        onClick={() => setFull(true)}>
+
+        <SmartImage
+          src={current}
+          alt={name}
+          priority
+          sizes="(max-width: 1024px) 100vw, 50vw"
+          className={cn("object-contain transition-transform duration-200", zoom && "scale-[1.8]")}
+          style={zoom ? { transformOrigin: `${pos.x}% ${pos.y}%` } : undefined} />
+
+        {pics.length > 1 &&
+        <span className="pointer-events-none absolute left-4 top-4 rounded-full bg-charcoal/75 px-2.5 py-1 text-xs font-medium text-white">
+            {index + 1} / {pics.length}
+          </span>
+        }
+      </div>
+
+      <button
+        type="button"
+        onClick={() => setFull(true)}
+        className="mx-auto mt-3 flex items-center gap-1.5 text-sm font-medium text-brand hover:underline">
+
+        <Expand size={15} /> Click to see full view
+      </button>
+
+      {pics.length > 1 &&
+      <div className="mt-3 flex flex-wrap justify-center gap-3">
+          {pics.map((src, i) =>
         <button
           key={i}
           onMouseEnter={() => selectThumb(src)}
@@ -96,39 +135,70 @@ export function ProductGallery({
           aria-label={`View image ${i + 1}`}
           aria-current={src === current}
           className={cn(
-            "relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition-all sm:h-20 sm:w-20",
-            src === current ?
-            "border-brand" :
-            "border-transparent opacity-70 hover:opacity-100"
+            "relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-white transition-all sm:h-20 sm:w-20",
+            src === current ? "border-brand" : "border-border opacity-70 hover:opacity-100"
           )}>
-          
-            <SmartImage src={src} alt="" sizes="80px" className="object-cover" />
-          </button>
-        )}
-      </div>
 
-      {/* Main image */}
-      <div
-        className="relative aspect-square flex-1 cursor-zoom-in overflow-hidden rounded-3xl bg-beige"
-        onMouseEnter={() => setZoom(true)}
-        onMouseLeave={() => setZoom(false)}
-        onMouseMove={onMove}>
-        
-        <SmartImage
-          src={current}
-          alt={name}
-          priority
-          sizes="(max-width: 1024px) 100vw, 50vw"
-          className={cn(
-            "object-cover transition-transform duration-200",
-            zoom && "scale-[1.8]"
-          )}
-          style={zoom ? { transformOrigin: `${pos.x}% ${pos.y}%` } : undefined} />
-        
-        <span className="pointer-events-none absolute bottom-4 right-4 rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-charcoal shadow-soft backdrop-blur">
-          Hover to zoom
-        </span>
-      </div>
+              <SmartImage src={src} alt="" sizes="80px" className="object-contain" />
+            </button>
+        )}
+        </div>
+      }
+
+      <Dialog open={full} onOpenChange={setFull}>
+        <DialogContent
+          className="w-[96vw] max-w-6xl p-3 sm:p-5"
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight") step(1);
+            if (e.key === "ArrowLeft") step(-1);
+          }}>
+
+          <DialogTitle className="sr-only">{name}: photo {index + 1} of {pics.length}</DialogTitle>
+          <div className="relative h-[75dvh] w-full bg-white">
+            <SmartImage src={current} alt={name} sizes="96vw" className="object-contain" />
+            {pics.length > 1 &&
+            <>
+                <ViewerArrow side="left" onClick={() => step(-1)} />
+                <ViewerArrow side="right" onClick={() => step(1)} />
+              </>
+            }
+          </div>
+          {pics.length > 1 &&
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+              {pics.map((src, i) =>
+            <button
+              key={i}
+              onClick={() => selectThumb(src)}
+              aria-label={`Show image ${i + 1}`}
+              className={cn(
+                "relative h-14 w-14 overflow-hidden rounded-lg border-2 bg-white",
+                src === current ? "border-brand" : "border-border opacity-70 hover:opacity-100"
+              )}>
+
+                  <SmartImage src={src} alt="" sizes="56px" className="object-contain" />
+                </button>
+            )}
+            </div>
+          }
+        </DialogContent>
+      </Dialog>
     </div>);
+
+}
+
+function ViewerArrow({ side, onClick }) {
+  const Icon = side === "left" ? ChevronLeft : ChevronRight;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={side === "left" ? "Previous photo" : "Next photo"}
+      className={cn(
+        "absolute top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-charcoal/70 text-white hover:bg-brand",
+        side === "left" ? "left-2" : "right-2"
+      )}>
+
+      <Icon size={22} />
+    </button>);
 
 }

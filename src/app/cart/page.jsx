@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Minus, Plus, Trash2, ShoppingBag, ArrowRight } from "lucide-react";
+import { Minus, Plus, Trash2, ShoppingBag, ArrowRight, Loader2 } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/utils";
@@ -13,7 +13,7 @@ import { useMounted } from "@/lib/use-mounted";
 export default function CartPage() {
   const mounted = useMounted();
   const cart = useCart();
-  const { productBySlug } = useCatalog();
+  const { productBySlug, loading } = useCatalog();
 
   // Resolve cart lines against the catalog; drop anything unknown.
   const lines = cart.items.
@@ -27,9 +27,19 @@ export default function CartPage() {
 
   if (!mounted) return null;
 
+  // Until the live catalogue arrives, items not in the built-in fallback
+  // can't be resolved yet — wait rather than flash "Your cart is empty".
+  if (loading && lines.length < cart.items.length) {
+    return (
+      <Container className="flex min-h-[50vh] items-center justify-center gap-2 text-muted">
+        <Loader2 className="animate-spin" size={18} /> Loading your cart…
+      </Container>);
+
+  }
+
   if (lines.length === 0) {
     return (
-      <Container className="flex min-h-[70vh] items-center justify-center py-16 sm:py-24">
+      <Container className="flex min-h-[70vh] items-center justify-center py-12 sm:py-16">
         <div className="mx-auto max-w-md text-center">
           <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-beige text-warmbrown">
             <ShoppingBag size={30} />
@@ -38,7 +48,7 @@ export default function CartPage() {
             Your cart is empty
           </h1>
           <p className="mt-2 text-warmbrown/70">
-            Browse our collections and add something beautiful.
+            Browse our products and add something beautiful.
           </p>
           <Button asChild size="lg" className="mt-6">
             <Link href="/products">Shop Products</Link>
@@ -49,7 +59,7 @@ export default function CartPage() {
   }
 
   return (
-    <Container className="py-10 sm:py-14">
+    <Container className="py-6 sm:py-10">
       <h1 className="font-display text-3xl font-bold text-charcoal sm:text-4xl">
         Your Cart
       </h1>
@@ -73,6 +83,7 @@ export default function CartPage() {
               <Image
                 src={product.images[0]}
                 alt={product.name}
+                quality={90}
                 fill
                 sizes="112px"
                 className="object-cover" />

@@ -4,10 +4,9 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  LayoutDashboard, Sofa, Tag, Images, HelpCircle, Newspaper, Briefcase,
-  BookOpen, Search, Users, Settings, LogOut, Menu, X, Inbox, ShoppingCart,
-  UserRound, Boxes, ExternalLink, ShieldAlert, MapPin, Layers, KeyRound,
-  Quote } from
+  LayoutDashboard, Sofa, Tag, HelpCircle, Search, Users, Settings, LogOut,
+  Menu, X, Inbox, ShoppingCart, UserRound, Boxes, ExternalLink, ShieldAlert,
+  MapPin, KeyRound, Quote } from
 "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAdminAuth, useCan } from "@/store/admin-auth";
@@ -18,12 +17,7 @@ const NAV = [
 { module: "dashboard", label: "Dashboard", href: "/admin", icon: LayoutDashboard },
 { module: "products", label: "Products", href: "/admin/products", icon: Sofa },
 { module: "categories", label: "Categories", href: "/admin/categories", icon: Tag },
-{ module: "collections", label: "Collections", href: "/admin/collections", icon: Layers },
-{ module: "gallery", label: "Gallery", href: "/admin/gallery", icon: Images },
 { module: "faqs", label: "FAQs", href: "/admin/faqs", icon: HelpCircle },
-{ module: "blogs", label: "Blogs", href: "/admin/blogs", icon: Newspaper },
-{ module: "case-studies", label: "Case Studies", href: "/admin/case-studies", icon: Briefcase },
-{ module: "stories", label: "Stories", href: "/admin/stories", icon: BookOpen },
 { module: "testimonials", label: "Testimonials", href: "/admin/testimonials", icon: Quote },
 { module: "locations", label: "Locations", href: "/admin/locations", icon: MapPin },
 { module: "seo", label: "SEO", href: "/admin/seo", icon: Search },
@@ -36,7 +30,7 @@ const NAV = [
 { module: "settings", label: "Settings", href: "/admin/settings", icon: Settings }];
 
 const GROUPS = [
-{ title: "Content", modules: ["dashboard", "products", "categories", "collections", "gallery", "faqs", "blogs", "case-studies", "stories", "testimonials", "locations", "seo"] },
+{ title: "Content", modules: ["dashboard", "products", "categories", "faqs", "testimonials", "locations", "seo"] },
 { title: "Commerce", modules: ["leads", "orders", "customers", "inventory"] },
 { title: "Admin", modules: ["users", "roles", "settings"] }];
 
@@ -77,7 +71,7 @@ export function AdminShell({ children }) {
   if (!user) return null;
 
   // Current page module access guard. Longest matching href wins, so
-  // /admin/case-studies isn't matched by a shorter prefix.
+  // a nested page resolves to its own module, not a shorter prefix.
   const current =
   NAV.find((n) => n.href === pathname) ??
   [...NAV].

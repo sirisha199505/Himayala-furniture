@@ -63,14 +63,14 @@ export default function AdminLoginPage() {
             Manage your store,<br />beautifully.
           </h1>
           <p className="mt-4 max-w-sm text-white/75">
-            Products, gallery, content and leads for Himalayan Furniture Mart —
+            Products, orders, customers and leads for Himalayan Furniture Mart —
             all in one place.
           </p>
           <ul className="mt-8 space-y-3 text-sm text-white/85">
             {[
             "Role-based access",
-            "Add gallery images by URL",
-            "Full content management"].
+            "Orders & customer accounts",
+            "Product & catalogue management"].
             map((f) =>
             <li key={f} className="flex items-center gap-3">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 backdrop-blur">

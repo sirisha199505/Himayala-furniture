@@ -4,11 +4,11 @@ import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Search, SlidersHorizontal, X, ChevronDown, Frown } from "lucide-react";
-import { collections, collectionCategories } from "@/data/collections";
 import { cn, formatPrice } from "@/lib/utils";
 import { ProductCard } from "@/components/product/product-card";
 import { Button } from "@/components/ui/button";
 import { useCatalog } from "@/components/providers/catalog-provider";
+import { CatalogueLink } from "@/components/product/catalogue-link";
 
 const PAGE_SIZE = 8;
 
@@ -16,20 +16,18 @@ export function ProductsExplorer() {
   const { products, categories, allMaterials, allColors, priceRange } = useCatalog();
   const params = useSearchParams();
   const initialCategory = params.get("category");
-  const initialCollection = params.get("collection");
+  const initialMaterial = params.get("material");
+  const initialQuery = params.get("q") ?? "";
   const paramsKey = params.toString();
 
-  const [query, setQuery] = React.useState("");
+  const [query, setQuery] = React.useState(initialQuery);
   // The input stays bound to `query` (instant), but filtering runs off this
   // deferred copy so fast typing while toggling filters doesn't block the UI.
   const deferredQuery = React.useDeferredValue(query);
   const [cats, setCats] = React.useState(
     initialCategory ? [initialCategory] : []
   );
-  const [colls, setColls] = React.useState(
-    initialCollection ? [initialCollection] : []
-  );
-  const [mats, setMats] = React.useState([]);
+  const [mats, setMats] = React.useState(initialMaterial ? [initialMaterial] : []);
   const [colors, setColors] = React.useState([]);
   const [maxPrice, setMaxPrice] = React.useState(priceRange.max);
   // Keep the price cap pinned to the live max until the shopper drags it, so a
@@ -65,10 +63,9 @@ export function ProductsExplorer() {
   // /products (e.g. "View all products") clears the query string, which resets
   // all filters and dropdowns back to their defaults.
   React.useEffect(() => {
-    setQuery("");
+    setQuery(initialQuery);
     setCats(initialCategory ? [initialCategory] : []);
-    setColls(initialCollection ? [initialCollection] : []);
-    setMats([]);
+    setMats(initialMaterial ? [initialMaterial] : []);
     setColors([]);
     priceTouched.current = false;
     setMaxPrice(priceRange.max);
@@ -87,9 +84,6 @@ export function ProductsExplorer() {
   );
 
   const filtered = React.useMemo(() => {
-    const collCats = colls.length ?
-    new Set(colls.flatMap((slug) => collectionCategories[slug] ?? [])) :
-    null;
     const q = deferredQuery.trim().toLowerCase();
     let list = products.filter((p) => {
       if (q) {
@@ -107,7 +101,6 @@ export function ProductsExplorer() {
         join(" ").toLowerCase();
         if (!haystack.includes(q)) return false;
       }
-      if (collCats && !collCats.has(p.category)) return false;
       if (cats.length && !cats.includes(p.category)) return false;
       if (mats.length && !p.materials.some((m) => mats.includes(m))) return false;
       if (colors.length && !p.colors.some((c) => colors.includes(c.name)))
@@ -137,17 +130,16 @@ export function ProductsExplorer() {
     // `products` and `priceRange.max` MUST be here — otherwise the list stays
     // frozen on the static seed and never reflects the live catalogue once it
     // loads (the "search/filter shows wrong results" glitch).
-  }, [deferredQuery, colls, cats, mats, colors, maxPrice, sort, products, priceRange.max, catNameBySlug]);
+  }, [deferredQuery, cats, mats, colors, maxPrice, sort, products, priceRange.max, catNameBySlug]);
 
-  React.useEffect(() => setVisible(PAGE_SIZE), [deferredQuery, colls, cats, mats, colors, maxPrice, sort]);
+  React.useEffect(() => setVisible(PAGE_SIZE), [deferredQuery, cats, mats, colors, maxPrice, sort]);
 
   const activeCount =
-  colls.length + cats.length + mats.length + colors.length + (
+  cats.length + mats.length + colors.length + (
   maxPrice < priceRange.max ? 1 : 0);
 
   // Clears the narrowing filters but leaves the search box alone.
   const clearFilters = React.useCallback(() => {
-    setColls([]);
     setCats([]);
     setMats([]);
     setColors([]);
@@ -181,11 +173,6 @@ export function ProductsExplorer() {
   // Every applied filter, as a removable chip — so the state is never hidden
   // behind a drawer or an unscrolled sidebar.
   const activeChips = [
-  ...colls.map((slug) => ({
-    key: `coll:${slug}`,
-    label: collections.find((c) => c.slug === slug)?.name ?? slug,
-    remove: () => toggle(setColls)(slug)
-  })),
   ...cats.map((slug) => ({
     key: `cat:${slug}`,
     label: catNameBySlug[slug] ?? slug,
@@ -211,17 +198,6 @@ export function ProductsExplorer() {
 
   const Filters =
   <div className="space-y-7">
-      <FilterGroup title="Shop by Collection">
-        {collections.map((col) =>
-      <CheckRow
-        key={col.slug}
-        label={col.name}
-        checked={colls.includes(col.slug)}
-        onChange={() => toggle(setColls)(col.slug)} />
-
-      )}
-      </FilterGroup>
-
       <FilterGroup title="Category">
         {categories.
       filter((c) => (categoryCounts[c.slug] ?? 0) > 0).
@@ -293,10 +269,10 @@ export function ProductsExplorer() {
     </div>;
 
   return (
-    <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
       {/* Sidebar (tablet + desktop) */}
       <aside className="hidden md:col-span-4 md:block lg:col-span-3">
-        <div className="sticky top-28 rounded-2xl border border-border bg-surface p-6">
+        <div className="sticky top-24 rounded-2xl border border-border bg-surface p-5">
           <div className="mb-5 flex items-center justify-between">
             <h2 className="font-display text-lg font-semibold">Filters</h2>
             {activeCount > 0 &&
@@ -315,7 +291,7 @@ export function ProductsExplorer() {
       {/* Main */}
       <div className="md:col-span-8 lg:col-span-9">
         {/* Toolbar */}
-        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <Search
               size={18}
@@ -373,7 +349,7 @@ export function ProductsExplorer() {
 
         {/* Category intro — surfaces the description set in admin when the
             shopper is viewing a single category. */}
-        {cats.length === 1 && colls.length === 0 && (() => {
+        {cats.length === 1 && (() => {
           const cat = categories.find((c) => c.slug === cats[0]);
           if (!cat?.description) return null;
           return (
@@ -387,6 +363,8 @@ export function ProductsExplorer() {
             </div>);
 
         })()}
+
+        {cats.includes("chairs") && <CatalogueLink className="mb-6" />}
 
         {/* Active filters, always visible at every breakpoint — on mobile the
             sidebar is hidden in a drawer, which is how a stray category filter
@@ -455,13 +433,13 @@ export function ProductsExplorer() {
           </div> :
 
         <>
-            <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-3 2xl:grid-cols-4">
               {filtered.slice(0, visible).map((p) =>
             <ProductCard key={p.slug} product={p} />
             )}
             </div>
             {visible < filtered.length &&
-          <div className="mt-10 text-center">
+          <div className="mt-8 text-center">
                 <Button
               size="lg"
               variant="outline"

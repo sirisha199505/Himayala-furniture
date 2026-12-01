@@ -109,7 +109,7 @@ export default async function RootLayout({
           <Header config={config} />
           <main id="main">{children}</main>
           <Footer config={config} />
-          <FloatingActions config={config} />
+          <FloatingActions />
           <CompareBar />
           <Toaster />
         </CatalogProvider>

@@ -13,7 +13,6 @@ import { Container } from "@/components/layout/container";
 import { Breadcrumbs } from "@/components/layout/page-header";
 import { Rating } from "@/components/ui/rating";
 import { Button } from "@/components/ui/button";
-import { EnquiryDialog } from "@/components/product/enquiry-dialog";
 
 export default function ComparePage() {
   const mounted = useMounted();
@@ -24,7 +23,7 @@ export default function ComparePage() {
   [];
 
   const rows = [
-  { label: "Price", render: (p) => p.price ? formatPrice(p.price) : "On Request" },
+  { label: "Price", render: (p) => formatPrice(p.price) },
   { label: "Rating", render: (p) => <Rating value={p.rating} reviews={p.reviews} /> },
   { label: "Material", render: (p) => p.materials.join(", ") },
   {
@@ -74,7 +73,7 @@ export default function ComparePage() {
       </div>
 
       {mounted && products.length === 0 ?
-      <div className="mt-10 flex flex-col items-center justify-center rounded-3xl border border-dashed border-border py-24 text-center">
+      <div className="mt-6 flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-14 text-center">
           <span className="flex h-16 w-16 items-center justify-center rounded-full bg-beige text-brand">
             <GitCompareArrows size={30} />
           </span>
@@ -121,6 +120,7 @@ export default function ComparePage() {
                               <Image
                           src={p.images[0]}
                           alt={p.name}
+                          quality={90}
                           fill
                           sizes="240px"
                           className="object-cover transition-transform duration-500 group-hover:scale-105" />
@@ -163,13 +163,6 @@ export default function ComparePage() {
                 <td key={p.slug} className="border-l border-border p-4 align-middle">
                         <div className="mx-auto flex max-w-[15rem] flex-col gap-2">
                           <AddToCartButton product={p} />
-                          <EnquiryDialog
-                      productName={p.name}
-                      trigger={
-                      <Button size="sm" variant="outline" className="w-full">
-                                Enquire
-                              </Button>
-                      } />
 
                         </div>
                       </td>

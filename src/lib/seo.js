@@ -57,6 +57,7 @@ export function localBusinessLd() {
     "@id": `${SITE.url}/#business`,
     name: SITE.name,
     image: `${SITE.url}/og.jpg`,
+    logo: `${SITE.url}/images/logo.png`,
     url: SITE.url,
     telephone: SITE.phone,
     email: SITE.email,
@@ -130,24 +131,5 @@ export function faqLd(faqs) {
       name: f.question,
       acceptedAnswer: { "@type": "Answer", text: f.answer }
     }))
-  };
-}
-
-export function articleLd(post) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: post.title,
-    description: post.excerpt,
-    image: post.cover,
-    datePublished: post.date,
-    dateModified: post.date,
-    author: { "@type": "Person", name: post.author },
-    publisher: {
-      "@type": "Organization",
-      name: SITE.name,
-      logo: { "@type": "ImageObject", url: `${SITE.url}/logo.png` }
-    },
-    mainEntityOfPage: `${SITE.url}/blog/${post.slug}`
   };
 }

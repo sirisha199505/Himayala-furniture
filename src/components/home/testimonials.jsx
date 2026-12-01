@@ -3,7 +3,6 @@
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Quote, Star, ChevronLeft, ChevronRight, Play } from "lucide-react";
-import Link from "next/link";
 import { testimonials as STATIC_TESTIMONIALS } from "@/data/testimonials";
 import { Container } from "@/components/layout/container";
 import { SectionHeading } from "@/components/layout/section-heading";
@@ -36,7 +35,7 @@ export function Testimonials({ items }) {
   if (!t) return null;
 
   return (
-    <section className="bg-beige/60 py-16 sm:py-20">
+    <section className="bg-beige/60 py-10 sm:py-14">
       <Container>
         <SectionHeading
           eyebrow="Customer Testimonials"
@@ -44,7 +43,7 @@ export function Testimonials({ items }) {
           description="Don't just take our word for it — hear from the families and businesses we've served." />
         
 
-        <div className="relative mx-auto mt-12 max-w-3xl">
+        <div className="relative mx-auto mt-6 max-w-3xl sm:mt-8">
           <Quote
             size={64}
             className="mx-auto mb-4 text-bronze/40"
@@ -112,15 +111,6 @@ export function Testimonials({ items }) {
               <ChevronRight size={20} />
             </NavBtn>
           </div>
-
-          <p className="mt-8 text-center text-sm text-muted">
-            Bought from us?{" "}
-            <Link
-              href="/testimonials"
-              className="font-semibold text-brand underline-offset-4 hover:underline">
-              Write your own testimonial
-            </Link>
-          </p>
         </div>
       </Container>
     </section>);

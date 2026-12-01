@@ -3,31 +3,38 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2, Truck, ShieldCheck } from "lucide-react";
+import { Loader2, CreditCard, ShieldCheck } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
 import { formatPrice, PHONE_INPUT_PROPS } from "@/lib/utils";
 import { useCart } from "@/store/cart";
 import { useCatalog } from "@/components/providers/catalog-provider";
-import { useMounted } from "@/lib/use-mounted";
-import { placeCodOrder } from "@/lib/checkout";
+import { useRequireCustomer } from "@/components/account/use-require-customer";
+import { createPaymentOrder, verifyPayment } from "@/lib/shop-api";
+import { SITE } from "@/lib/site";
 
-const empty = {
-  name: "",
-  phone: "",
-  email: "",
-  address: "",
-  city: "",
-  state: "",
-  pincode: ""
-};
+const RAZORPAY_SCRIPT = "https://checkout.razorpay.com/v1/checkout.js";
+
+// Razorpay's checkout script, loaded once on demand.
+function loadRazorpay() {
+  if (window.Razorpay) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const el = document.createElement("script");
+    el.src = RAZORPAY_SCRIPT;
+    el.onload = resolve;
+    el.onerror = () => reject(new Error("Couldn't load the payment window. Check your connection and try again."));
+    document.body.appendChild(el);
+  });
+}
 
 export default function CheckoutPage() {
-  const mounted = useMounted();
+  const customer = useRequireCustomer();
   const router = useRouter();
   const cart = useCart();
-  const { productBySlug } = useCatalog();
-  const [form, setForm] = React.useState(empty);
+  const { productBySlug, loading } = useCatalog();
+  const [form, setForm] = React.useState({
+    name: "", phone: "", address: "", city: "", state: "", pincode: ""
+  });
   const [status, setStatus] = React.useState("idle"); // idle | processing
   const [error, setError] = React.useState("");
   const [pin, setPin] = React.useState({ status: "idle", msg: "" }); // idle|loading|ok|error
@@ -71,33 +78,80 @@ export default function CheckoutPage() {
     }
   }
 
+  // Prefill delivery contact from the account once it has loaded.
+  React.useEffect(() => {
+    if (!customer) return;
+    setForm((f) => ({ ...f, name: f.name || customer.name || "", phone: f.phone || customer.phone || "" }));
+  }, [customer]);
+
   const items = cart.items.map((i) => ({ slug: i.slug, qty: i.qty }));
+
+  function fail(message) {
+    setError(message);
+    setStatus("idle");
+  }
 
   async function onSubmit(e) {
     e.preventDefault();
     setError("");
-    if (lines.length === 0) {
-      setError("Your cart is empty.");
-      return;
-    }
+    if (lines.length === 0) return fail("Your cart is empty.");
     setStatus("processing");
+
     try {
-      const { order_code, token } = await placeCodOrder(items, form);
-      cart.clear();
-      router.push(
-        `/checkout/success?order=${encodeURIComponent(order_code)}&t=${encodeURIComponent(token)}`
-      );
+      const order = await createPaymentOrder(items, form);
+      const successUrl = `/checkout/success?order=${encodeURIComponent(order.orderCode)}&t=${encodeURIComponent(order.token)}`;
+
+      // Local test mode: the server placed the order without a gateway.
+      if (order.testMode) {
+        cart.clear();
+        router.push(successUrl);
+        return;
+      }
+
+      await loadRazorpay();
+
+      const rzp = new window.Razorpay({
+        key: order.keyId,
+        order_id: order.razorpayOrderId,
+        amount: order.amount,
+        currency: order.currency,
+        name: SITE.name,
+        description: `Order ${order.orderCode}`,
+        prefill: order.prefill,
+        theme: { color: "#c54a11" },
+        handler: async (resp) => {
+          try {
+            await verifyPayment(resp);
+            cart.clear();
+            router.push(successUrl);
+          } catch (err) {
+            fail(err.message);
+          }
+        },
+        modal: { ondismiss: () => fail("Payment was cancelled. Your cart is saved — try again when you're ready.") }
+      });
+      rzp.on("payment.failed", (resp) => fail(resp?.error?.description || "Payment failed. Please try again."));
+      rzp.open();
     } catch (err) {
-      setError(err?.message || "Something went wrong. Please try again.");
-      setStatus("idle");
+      fail(err?.message || "Something went wrong. Please try again.");
     }
   }
 
-  if (!mounted) return null;
+  if (!customer) return null;
+
+  // Same as the cart page: don't call the cart empty before the live
+  // catalogue has had a chance to resolve its items.
+  if (loading && lines.length < cart.items.length) {
+    return (
+      <Container className="flex min-h-[50vh] items-center justify-center gap-2 text-muted">
+        <Loader2 className="animate-spin" size={18} /> Loading your cart…
+      </Container>);
+
+  }
 
   if (lines.length === 0) {
     return (
-      <Container className="py-16 text-center sm:py-24">
+      <Container className="py-12 text-center sm:py-16">
         <h1 className="font-display text-3xl font-bold text-charcoal">Checkout</h1>
         <p className="mt-2 text-warmbrown/70">Your cart is empty.</p>
         <Button asChild size="lg" className="mt-6">
@@ -110,7 +164,7 @@ export default function CheckoutPage() {
   const processing = status === "processing";
 
   return (
-    <Container className="py-10 sm:py-14">
+    <Container className="py-6 sm:py-10">
       <h1 className="font-display text-3xl font-bold text-charcoal sm:text-4xl">
         Checkout
       </h1>
@@ -132,7 +186,7 @@ export default function CheckoutPage() {
               Delivery Details
             </h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="Full Name" name="name" form={form} set={set} />
+              <Field label="Recipient Name" name="name" form={form} set={set} />
               <Field
                 label="Mobile Number"
                 name="phone"
@@ -140,15 +194,6 @@ export default function CheckoutPage() {
                 inputProps={PHONE_INPUT_PROPS}
                 form={form}
                 set={set} />
-              <Field
-                label="Email"
-                name="email"
-                type="email"
-                required={false}
-                form={form}
-                set={set}
-                className="sm:col-span-2" />
-
               <Field
                 label="Address"
                 name="address"
@@ -201,12 +246,12 @@ export default function CheckoutPage() {
             </h2>
             <div className="flex items-center gap-3 rounded-xl border border-brand bg-brand/5 p-4">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-white">
-                <Truck size={20} />
+                <CreditCard size={20} />
               </span>
               <span className="flex-1">
-                <span className="block font-semibold text-charcoal">Cash on Delivery</span>
+                <span className="block font-semibold text-charcoal">Pay Online</span>
                 <span className="block text-xs text-warmbrown/70">
-                  Pay in cash when your furniture is delivered. No advance payment needed.
+                  UPI, cards, net banking or wallets — secured by Razorpay.
                 </span>
               </span>
             </div>
@@ -244,11 +289,11 @@ export default function CheckoutPage() {
 
               {processing ?
               <><Loader2 className="animate-spin" size={18} /> Processing…</> :
-              `Place Order · ${formatPrice(subtotal)}`}
+              `Pay ${formatPrice(subtotal)}`}
             </Button>
 
             <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted">
-              <ShieldCheck size={14} /> Pay on delivery · no online payment required
+              <ShieldCheck size={14} /> Payments are encrypted and processed by Razorpay
             </p>
           </div>
         </aside>

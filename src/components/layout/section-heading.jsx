@@ -20,13 +20,13 @@ export function SectionHeading({
       
       {eyebrow &&
       <Reveal>
-          <p className="eyebrow mb-3">{eyebrow}</p>
+          <p className="eyebrow mb-2">{eyebrow}</p>
         </Reveal>
       }
       <Reveal delay={0.05}>
         <h2
           className={cn(
-            "text-balance text-3xl font-semibold leading-tight sm:text-4xl lg:text-[2.75rem]",
+            "text-balance text-2xl font-semibold leading-tight sm:text-3xl lg:text-[2.25rem]",
             dark ? "text-white" : "text-charcoal"
           )}>
           
@@ -37,7 +37,7 @@ export function SectionHeading({
       <Reveal delay={0.1}>
           <p
           className={cn(
-            "mt-4 text-pretty text-base leading-relaxed sm:text-lg",
+            "mt-2 text-pretty text-sm leading-relaxed sm:text-base",
             dark ? "text-white/70" : "text-warmbrown/80"
           )}>
           

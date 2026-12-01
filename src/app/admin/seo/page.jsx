@@ -14,7 +14,7 @@ import { getSeoPages } from "@/lib/api";
 //
 // Page is a dropdown of real routes, not free text: the storefront looks an
 // entry up by path, so a row for a page that doesn't exist ("Shop") could never
-// take effect. Detail pages (a product, a blog post) aren't listed because they
+// take effect. Detail pages (a product) aren't listed because they
 // already take their title and description from the record itself.
 //
 // Google truncates around 60 characters of title and 160 of description. The
@@ -113,7 +113,7 @@ export default function AdminSeo() {
           label: p.configured ? `${p.label} — already set up` : `${p.label}  (${p.path})`,
           disabled: p.configured
         })),
-        hint: "Product, blog and case-study pages use their own title automatically."
+        hint: "Product pages use their own title automatically."
       },
       {
         name: "active",

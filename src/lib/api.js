@@ -165,13 +165,8 @@ const rolesTransform = {
 export const ENTITIES = {
   products: { path: "/products" },
   categories: { path: "/categories" },
-  gallery: { path: "/gallery" },
   faqs: { path: "/faqs" },
   locations: { path: "/locations" },
-  collections: { path: "/collections" },
-  blogs: { path: "/blogs" },
-  caseStudies: { path: "/case-studies" },
-  stories: { path: "/stories" },
   testimonials: { path: "/testimonials" },
   seo: { path: "/seo" },
   leads: { path: "/leads" },
@@ -188,13 +183,8 @@ export const ENTITIES = {
 export const ENTITY_MODULE = {
   products: "products",
   categories: "categories",
-  gallery: "gallery",
   faqs: "faqs",
   locations: "locations",
-  collections: "collections",
-  blogs: "blogs",
-  caseStudies: "case-studies",
-  stories: "stories",
   testimonials: "testimonials",
   seo: "seo",
   leads: "leads",
@@ -244,17 +234,10 @@ export async function removeEntity(key, id) {
 }
 
 // --- public storefront enquiry (no auth) -----------------------------------
-// Creates a lead from an Enquire Now / Book Consultation / Contact submission
+// Creates a lead from a Contact form or newsletter submission
 // so it shows up under Admin → Leads.
 export async function createEnquiry(payload) {
   const json = await request("POST", "/public/leads", { body: toSnake(payload) });
-  return toCamel(json.data);
-}
-
-// A visitor writing their own testimonial. The API forces it unapproved, so
-// nothing here reaches the storefront until an admin publishes it.
-export async function createTestimonial(payload) {
-  const json = await request("POST", "/public/testimonials", { body: toSnake(payload) });
   return toCamel(json.data);
 }
 

@@ -9,7 +9,7 @@ export default function AdminTestimonials() {
       entity="testimonials"
       title="Testimonials"
       singular="Testimonial"
-      description="What customers say about you, shown in the carousel on the home page and on the /testimonials page. Anyone can submit one from the website — those arrive as Pending and stay hidden until you approve them. Testimonials you add here are published straight away."
+      description="What customers say about you, shown in the carousel on the home page. Only approved testimonials are shown."
       columns={[
       { key: "name", label: "Name" },
       {

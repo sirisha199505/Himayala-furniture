@@ -35,7 +35,7 @@ export default function ProductsPage() {
         { name: "Shop", href: "/products" }]
         } />
       
-      <Container className="py-12">
+      <Container className="py-6 sm:py-8">
         <Suspense fallback={<div className="py-20 text-center text-muted">Loading products…</div>}>
           <ProductsExplorer />
         </Suspense>

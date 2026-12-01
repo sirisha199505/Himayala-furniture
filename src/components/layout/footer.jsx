@@ -20,12 +20,9 @@ import { createEnquiry } from "@/lib/api";
 import { Logo } from "@/components/layout/logo";
 import { useCatalog } from "@/components/providers/catalog-provider";
 
-const company = [
-{ label: "Our Story", href: "/stories" },
-{ label: "Case Studies", href: "/case-studies" },
-{ label: "Gallery", href: "/gallery" },
-{ label: "Blog", href: "/blog" },
-{ label: "Testimonials", href: "/testimonials" },
+const customerCare = [
+{ label: "My Account", href: "/account" },
+{ label: "Track Order", href: "/account" },
 { label: "FAQ", href: "/faq" },
 { label: "Contact", href: "/contact" }];
 
@@ -36,7 +33,7 @@ export function Footer({ config = DEFAULT_STORE_CONFIG }) {
 
   return (
     <footer className="bg-charcoal text-white">
-      <div className="mx-auto grid max-w-[88rem] grid-cols-2 gap-8 px-5 py-14 sm:px-8 md:grid-cols-4 lg:grid-cols-12 lg:px-12">
+      <div className="mx-auto grid max-w-[88rem] grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 sm:px-6 md:grid-cols-4 lg:grid-cols-12 lg:px-10">
         {/* Brand */}
         <div className="col-span-2 lg:col-span-4">
           <Logo dark />
@@ -78,14 +75,14 @@ export function Footer({ config = DEFAULT_STORE_CONFIG }) {
           </ul>
         </div>
 
-        {/* Company */}
+        {/* Customer care */}
         <div className="lg:col-span-2">
           <h3 className="text-sm font-semibold uppercase tracking-wider text-bronze">
-            Company
+            Customer Care
           </h3>
           <ul className="mt-4 space-y-2.5">
-            {company.map((c) =>
-            <li key={c.href}>
+            {customerCare.map((c) =>
+            <li key={c.label}>
                 <Link
                 href={c.href}
                 className="text-sm text-white/65 transition-colors hover:text-white">

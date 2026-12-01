@@ -42,11 +42,18 @@ const nextConfig = {
       { source: "/home", destination: "/", permanent: true },
       { source: "/shop", destination: "/products", permanent: true },
       { source: "/products-list", destination: "/products", permanent: true },
-      { source: "/about", destination: "/stories", permanent: true },
-      { source: "/about-us", destination: "/stories", permanent: true },
-      { source: "/blogs", destination: "/blog", permanent: true },
       { source: "/faqs", destination: "/faq", permanent: true },
       { source: "/contact-us", destination: "/contact", permanent: true },
+      { source: "/login", destination: "/account/login", permanent: true },
+      { source: "/track-order", destination: "/account", permanent: true },
+      // Content pages removed when the site became a simple online store —
+      // send old links and search results to the shop instead of a 404.
+      ...["/blog", "/stories", "/case-studies", "/gallery", "/collections", "/testimonials"].flatMap((base) => [
+        { source: base, destination: "/products", permanent: true },
+        { source: `${base}/:slug*`, destination: "/products", permanent: true },
+      ]),
+      { source: "/about", destination: "/contact", permanent: true },
+      { source: "/about-us", destination: "/contact", permanent: true },
     ];
   },
 };

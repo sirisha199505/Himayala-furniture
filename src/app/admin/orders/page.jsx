@@ -24,7 +24,9 @@ const PAYMENT_LABEL = {
   pending: "Processing",
   // Paid, but not the amount we priced. Needs a human.
   review: "Amount mismatch",
-  failed: "Payment failed"
+  failed: "Payment failed",
+  // Placed in local test mode (no gateway) — nothing was charged.
+  test: "Test order"
 };
 
 const paymentColor = {
@@ -33,7 +35,8 @@ const paymentColor = {
   created: "bg-beige text-warmbrown",
   pending: "bg-amber-100 text-amber-700",
   review: "bg-amber-100 text-amber-700",
-  failed: "bg-brand/10 text-brand"
+  failed: "bg-brand/10 text-brand",
+  test: "bg-sky-100 text-sky-700"
 };
 
 // Fulfilment stages, in the order an order moves through them.

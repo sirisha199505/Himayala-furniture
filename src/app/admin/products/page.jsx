@@ -33,20 +33,28 @@ export default function AdminProducts() {
       {
         key: "price",
         label: "Price",
-        render: (r) => Number(r.price) ? formatPrice(Number(r.price)) : "On Request"
+        render: (r) => Number(r.price) ? formatPrice(Number(r.price)) : "Not set"
       },
-      { key: "rating", label: "Rating", render: (r) => `★ ${r.rating ?? "—"}` }]
+      { key: "rating", label: "Rating", render: (r) => `★ ${r.rating ?? "—"}` },
+      { key: "active", label: "On store", render: (r) => r.active === false ? "Hidden" : "Live" }]
       }
       fields={[
       { name: "name", label: "Product Name", required: true },
       { name: "category", label: "Category", type: "select", options: catSlugs, required: true },
+      {
+        name: "active",
+        label: "Show on store",
+        type: "boolean",
+        defaultValue: true,
+        hint: "Off hides the product from the shop (e.g. until its price is set)."
+      },
       {
         name: "price",
         label: "Price (₹)",
         type: "number",
         min: 0,
         required: true,
-        hint: "Required. Enter 0 to show “Price on Request” instead of an amount."
+        hint: "Required. A product priced 0 is not shown on the store."
       },
       { name: "mrp", label: "MRP (₹)", type: "number", min: 0 },
       { name: "rating", label: "Rating (0–5)", type: "number", min: 0, max: 5, step: 0.1 },

@@ -47,12 +47,87 @@ export function telLink() {
   return `tel:${SITE.phone}`;
 }
 
+// Header menu: one item per furniture type, each with a dropdown of
+// sub-types (Caspian-style). Every link is a filtered shop URL; the header
+// hides any link with no products behind it (see `countFor`), so a sub-type
+// appears by itself once products for it exist.
+const shop = (params) => `/products?${new URLSearchParams(params)}`;
+
 export const MAIN_NAV = [
-{ label: "Shop", href: "/products", hasMega: true },
-{ label: "Collections", href: "/collections" },
-{ label: "Gallery", href: "/gallery" },
-{ label: "Our Story", href: "/stories" },
-{ label: "Case Studies", href: "/case-studies" },
-{ label: "Blog", href: "/blog" },
-{ label: "FAQ", href: "/faq" },
+{
+  label: "Beds", href: shop({ category: "beds" }),
+  children: [
+  { label: "Plywood Beds", href: shop({ category: "beds", material: "Plywood" }) },
+  { label: "Teak Wood Beds", href: shop({ category: "beds", material: "Teak Wood" }) },
+  { label: "Engineered Wood Beds", href: shop({ category: "beds", material: "Engineered Wood" }) },
+  { label: "Marriage Set Beds", href: shop({ category: "beds", q: "marriage set" }) },
+  { label: "Classic Polished Beds", href: shop({ category: "beds", q: "classic polished" }) }]
+
+},
+{
+  label: "Sofa", href: shop({ category: "sofas" }),
+  children: [
+  { label: "L Shape Sofa", href: shop({ category: "sofas", q: "l-shaped" }) },
+  { label: "3 Seater Sofa", href: shop({ category: "sofas", q: "3-seater" }) },
+  { label: "2 Seater Sofa", href: shop({ category: "sofas", q: "2-seater" }) },
+  { label: "Lounge Seating", href: shop({ category: "office-furniture", q: "lounge" }) }]
+
+},
+{
+  label: "Wardrobe", href: shop({ category: "wardrobes" }),
+  children: [
+  { label: "3 Door Wardrobe", href: shop({ category: "wardrobes", q: "3-door" }) },
+  { label: "4 Door Wardrobe", href: shop({ category: "wardrobes", q: "4-door" }) },
+  { label: "Sliding Wardrobe", href: shop({ category: "wardrobes", q: "sliding" }) }]
+
+},
+{
+  label: "Dining", href: shop({ category: "dining-sets" }),
+  children: [
+  { label: "4 Seater Dining", href: shop({ category: "dining-sets", q: "4-seater" }) },
+  { label: "6 Seater Dining", href: shop({ category: "dining-sets", q: "6-seater" }) }]
+
+},
+{
+  label: "Office Chairs", href: shop({ category: "chairs" }),
+  children: [
+  { label: "High Back Chairs", href: shop({ category: "chairs", q: "high-back" }) },
+  { label: "Mid Back Chairs", href: shop({ category: "chairs", q: "mid-back" }) },
+  { label: "Visitor Chairs", href: shop({ category: "chairs", q: "visitor" }) },
+  { label: "Training Chairs", href: shop({ category: "chairs", q: "training" }) },
+  { label: "Café & Shell Chairs", href: shop({ category: "chairs", q: "shell" }) }]
+
+},
+{
+  label: "Furniture Sets", href: shop({ category: "furniture-sets" }),
+  children: [
+  { label: "1 BHK Sets", href: shop({ category: "furniture-sets", q: "1bhk" }) },
+  { label: "2 BHK Sets", href: shop({ category: "furniture-sets", q: "2bhk" }) }]
+
+},
+{
+  label: "Storage", href: shop({ category: "storage-furniture" }),
+  children: [
+  { label: "TV Units", href: shop({ category: "tv-units" }) },
+  { label: "Study Tables", href: shop({ category: "study-tables" }) },
+  { label: "Shoe Racks", href: shop({ category: "storage-furniture", q: "shoe" }) },
+  { label: "Bookshelves", href: shop({ category: "storage-furniture", q: "bookshelf" }) }]
+
+},
 { label: "Contact", href: "/contact" }];
+
+
+// How many live products a menu link leads to — the same category /
+// material / keyword rules the shop page applies to that URL.
+export function countFor(products, href) {
+  if (!href.startsWith("/products")) return Infinity;
+  const params = new URLSearchParams(href.split("?")[1] ?? "");
+  const category = params.get("category");
+  const material = params.get("material");
+  const q = params.get("q")?.toLowerCase();
+  return products.filter((p) =>
+  (!category || p.category === category) && (
+  !material || (p.materials ?? []).includes(material)) && (
+  !q || [p.name, p.shortDescription, p.description].join(" ").toLowerCase().includes(q))
+  ).length;
+}

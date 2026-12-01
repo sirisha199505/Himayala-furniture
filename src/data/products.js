@@ -494,30 +494,6 @@ build({
   weight: 96,
   warranty: "3-Year Warranty",
   inStock: false
-}),
-build({
-  slug: "bespoke-custom-piece",
-  name: "Bespoke Custom Piece",
-  category: "custom-furniture",
-  price: 0,
-  rating: 5.0,
-  reviews: 58,
-  shortDescription: "Designed and built to your exact brief.",
-  description:
-  "From a one-of-a-kind dining table to a full home fit-out, our workshop builds bespoke furniture to your dimensions, materials and finish. Share your vision and our designers will bring it to life. Request a quote to begin.",
-  images: [img(POOL.hero[1]), img(POOL.gallery[7]), img(POOL.gallery[8])],
-  materials: ["Your choice of wood", "Custom upholstery"],
-  colors: [colorSwatch.walnut, colorSwatch.teak, colorSwatch.charcoal, colorSwatch.ivory],
-  dimensions: { width: 0, depth: 0, height: 0 },
-  warranty: "Up to 7-Year Warranty",
-  badges: ["Made to Order"],
-  inStock: true,
-  specs: [
-  { label: "Lead Time", value: "4–6 weeks" },
-  { label: "Materials", value: "Sheesham, Teak, Acacia, Engineered Wood" },
-  { label: "Finish", value: "Any RAL / wood stain" },
-  { label: "Design", value: "Free design consultation" }]
-
 })];
 
 export const productBySlug = (slug) =>

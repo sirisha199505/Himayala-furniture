@@ -14,7 +14,7 @@ export async function CategoryGrid() {
   // Only surface categories that actually have products.
   const categories = allCategories.filter((c) => (counts[c.slug] ?? 0) > 0);
   return (
-    <section className="py-16 sm:py-20">
+    <section className="py-10 sm:py-14">
       <Container>
         <SectionHeading
           eyebrow="Shop by Category"
@@ -22,29 +22,30 @@ export async function CategoryGrid() {
           description="From statement sofas to bespoke wardrobes, explore curated categories crafted for beautiful living." />
         
 
-        <Stagger className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+        <Stagger className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
           {categories.map((cat, i) =>
           <StaggerItem
             key={cat.slug}
-            className={i === 0 || i === 7 ? "col-span-2 md:col-span-1" : ""}>
+            className="">
             
               <Link
               href={`/products?category=${cat.slug}`}
-              className="group relative block aspect-[4/5] overflow-hidden rounded-2xl">
+              className="group relative block aspect-[4/5] overflow-hidden rounded-xl">
               
                 <Image
                 src={cat.image}
                 alt={cat.name}
+                quality={90}
                 fill
                 sizes="(max-width: 768px) 50vw, 20vw"
                 className="object-cover transition-transform duration-[1.1s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110" />
               
                 <div className="absolute inset-0 gradient-overlay" />
-                <div className="absolute inset-x-0 bottom-0 p-4">
+                <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4">
                   <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-bronze">
                     {counts[cat.slug] > 0 ? `${counts[cat.slug]} pieces` : "Made to order"}
                   </p>
-                  <h3 className="mt-0.5 flex items-center justify-between font-display text-lg font-semibold text-white">
+                  <h3 className="mt-0.5 flex items-center justify-between font-display text-base font-semibold text-white sm:text-lg">
                     {cat.name}
                     <ArrowUpRight
                     size={18}

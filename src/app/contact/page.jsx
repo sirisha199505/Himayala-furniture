@@ -59,7 +59,7 @@ export default async function ContactPage() {
             "linear-gradient(90deg, rgba(0,0,0,0.74) 0%, rgba(0,0,0,0.52) 45%, rgba(0,0,0,0.15) 100%)"
           }} />
 
-        <Container className="relative z-10 flex min-h-[78vh] flex-col justify-center py-16 sm:py-20">
+        <Container className="relative z-10 flex min-h-[52vh] flex-col justify-center py-10 sm:min-h-[60vh] sm:py-14">
           <div className="max-w-xl">
             <h1 className="font-display text-4xl font-bold uppercase tracking-tight text-white sm:text-6xl lg:text-7xl">
               Contact Us
@@ -103,7 +103,7 @@ export default async function ContactPage() {
       </section>
 
 
-      <Container className="py-12 sm:py-16">
+      <Container className="py-8 sm:py-12">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Contact info */}
           <div className="space-y-4 lg:col-span-5">
@@ -184,14 +184,14 @@ export default async function ContactPage() {
 
           {/* Form */}
           <div className="lg:col-span-7">
-            <ContactForm whatsappHref={whatsappLink(config)} />
+            <ContactForm />
           </div>
         </div>
 
         {/* Map — built from the store address so an edit in Admin → Settings
             moves the pin too. Was hardcoded to the Huda Colony locality, which
             dropped the pin on the neighbourhood rather than the showroom. */}
-        <div className="mt-12 overflow-hidden rounded-3xl border border-border">
+        <div className="mt-8 overflow-hidden rounded-2xl border border-border">
           <iframe
             title={`${config.name} location`}
             // Query by BUSINESS NAME first, then the address. The store has a

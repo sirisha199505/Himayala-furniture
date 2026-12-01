@@ -160,13 +160,33 @@
   animation: marquee 32s linear infinite;
 }
 
-/* Ken Burns cinematic zoom for hero slides */
-@keyframes kenburns {
-  0% { transform: scale(1.02) translate(0, 0); }
-  100% { transform: scale(1.08) translate(-1%, 0); }
+/* Hero banners: the centred slide's photo eases in, its heading rises and
+   its room labels pop in one by one. Replayed each time a slide is centred. */
+@keyframes hero-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
 }
-.animate-kenburns {
-  animation: kenburns 7s var(--ease-luxury) forwards;
+.animate-hero-zoom { animation: hero-zoom 6s ease-out forwards; }
+
+/* Home banner height: compact on phones, full screen below the header on
+   tablets and desktops. The hero reads --hero-h to size its photo box. */
+.hero-h { --hero-h: min(68svh, 520px); height: var(--hero-h); }
+@media (min-width: 640px) { .hero-h { --hero-h: max(460px, calc(100svh - 5.5rem)); } }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+.animate-rise { animation: rise 0.7s var(--ease-luxury) both; }
+
+@keyframes label-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+.animate-label-pop { animation: label-pop 0.45s var(--ease-luxury) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-zoom, .animate-rise, .animate-label-pop { animation: none; }
 }
 
 /* Subtle float */

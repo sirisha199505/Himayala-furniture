@@ -6,7 +6,7 @@ export async function BestSellers() {
   const products = await getProducts();
   const featured = bestSellersOf(products);
   return (
-    <section className="bg-beige/60 py-16 sm:py-20">
+    <section className="bg-beige/60 py-10 sm:py-14">
       <Container>
         <BestSellersCarousel products={featured} />
       </Container>
