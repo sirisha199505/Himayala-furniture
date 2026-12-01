@@ -25,7 +25,7 @@ export async function generateMetadata() {
   return seoMeta("/contact", {
     title: "Contact Us",
     description:
-    "Get in touch with Himalayan Furniture Mart. Call, WhatsApp, email or visit us. Book a free consultation for premium and custom furniture, delivered across India."
+    "Get in touch with Himalayan Furniture Mart. Call, WhatsApp, email or visit us. Book a free consultation for premium and custom furniture."
   });
 }
 

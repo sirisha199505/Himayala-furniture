@@ -10,7 +10,6 @@ import {
 "lucide-react";
 import { getProduct, getProducts, getCategories } from "@/lib/catalog";
 import { formatPrice } from "@/lib/utils";
-import { OpenChatButton } from "@/components/chat/chat-widget";
 import { Container } from "@/components/layout/container";
 import { Breadcrumbs } from "@/components/layout/page-header";
 import { SectionHeading } from "@/components/layout/section-heading";
@@ -185,7 +184,6 @@ export default async function ProductPage({
                 price={product.price}
                 inStock={product.inStock !== false} />
 
-              <OpenChatButton size="lg" variant="outline" className="w-full" />
               <ProductActions slug={product.slug} />
             </div>
 
@@ -242,7 +240,7 @@ export default async function ProductPage({
               icon={<Truck size={20} />}
               title="Delivery Information"
               points={[
-              "Free pan-India delivery on most items",
+              "Free doorstep delivery on most items",
               "Dispatched in 5–10 business days",
               "Live tracking & scheduled slot"]
               } />

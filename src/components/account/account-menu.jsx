@@ -16,7 +16,7 @@ const LINKS = [
 
 
 // Header account control. Signed out: a person icon linking to Sign in.
-// Signed in: the shopper's initials, opening an account panel from the left.
+// Signed in: the shopper's initials, opening an account panel from the right.
 export function AccountMenu() {
   const mounted = useMounted();
   const { customer, token, signOut } = useCustomer();
@@ -73,12 +73,12 @@ export function AccountMenu() {
             className="fixed inset-0 z-[60] bg-charcoal/50 backdrop-blur-sm" />
 
             <motion.aside
-            initial={{ x: "-100%" }}
+            initial={{ x: "100%" }}
             animate={{ x: 0 }}
-            exit={{ x: "-100%" }}
+            exit={{ x: "100%" }}
             transition={{ type: "tween", ease: [0.22, 1, 0.36, 1], duration: 0.32 }}
             aria-label="My account"
-            className="fixed left-0 top-0 z-[70] flex h-full w-[86%] max-w-sm flex-col bg-surface shadow-elevated">
+            className="fixed right-0 top-0 z-[70] flex h-full w-[86%] max-w-sm flex-col bg-surface shadow-elevated">
 
               <div className="flex items-start justify-between gap-3 bg-charcoal px-5 py-6 text-white">
                 <div className="flex min-w-0 items-center gap-3">

@@ -21,7 +21,6 @@ import { Button } from "@/components/ui/button";
 import { useWishlist, useCompare } from "@/store/wishlist";
 import { useCart, cartCount } from "@/store/cart";
 import { AccountMenu } from "@/components/account/account-menu";
-import { OpenChatButton } from "@/components/chat/chat-widget";
 import { useCatalog } from "@/components/providers/catalog-provider";
 import { useMounted } from "@/lib/use-mounted";
 
@@ -68,7 +67,7 @@ export function Header({ config = DEFAULT_STORE_CONFIG }) {
       <div className="bg-brand-dark text-white">
         <div className="mx-auto flex max-w-[88rem] items-center justify-between gap-3 px-4 py-1.5 text-xs sm:px-6 lg:px-10">
           <p className="font-medium tracking-wide">
-            <span className="sm:hidden">✦ Pan-India Delivery</span><span className="hidden sm:inline">✦ High Quality · BEST PRICE · No Compromise — Pan-India Delivery</span>
+            <span className="sm:hidden">✦ High Quality · Best Price</span><span className="hidden sm:inline">✦ High Quality · BEST PRICE · No Compromise</span>
           </p>
           <div className="hidden items-center gap-4 sm:flex">
             <a
@@ -273,7 +272,6 @@ function MobileDrawer({ open, onClose, menu, config = DEFAULT_STORE_CONFIG, wish
               </Link>
             </div>
             <div className="space-y-2 p-4 sm:border-t sm:border-border">
-              <OpenChatButton className="w-full" onClick={onClose} />
               <Button asChild variant="outline" className="w-full">
                 <a href={telLink(config)}>Call {config.phoneDisplay}</a>
               </Button>

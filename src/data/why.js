@@ -39,9 +39,9 @@ export const whyPoints = [
 },
 {
   icon: "Truck",
-  title: "Pan-India Delivery",
+  title: "Doorstep Delivery",
   description:
-  "Safe, tracked delivery to metros, tier-1 cities and beyond — your furniture, anywhere."
+  "Safe, tracked delivery to your door, with a scheduled delivery slot."
 }];
 
 export const stats = [

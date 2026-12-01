@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Phone } from "lucide-react";
 import { getFaqs } from "@/lib/catalog";
 import { SITE, telLink } from "@/lib/site";
-import { OpenChatButton } from "@/components/chat/chat-widget";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
 import { FaqExplorer } from "@/components/faq/faq-explorer";
@@ -59,7 +58,6 @@ export default async function FaqPage() {
             space. Reach out anytime.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <OpenChatButton size="lg" />
             <Button asChild size="lg" variant="light">
               <a href={telLink()}>
                 <Phone size={18} /> {SITE.phoneDisplay}

@@ -213,16 +213,26 @@ export function ProductsExplorer() {
 
   const Filters =
   <div className="space-y-7">
+      {/* One category at a time: choosing one replaces the last. */}
       <FilterGroup title="Category">
+        <CheckRow
+        radio
+        name="category"
+        label="All categories"
+        count={products.length}
+        checked={cats.length === 0}
+        onChange={() => setCats([])} />
         {categories.
       filter((c) => (categoryCounts[c.slug] ?? 0) > 0).
       map((c) =>
       <CheckRow
         key={c.slug}
+        radio
+        name="category"
         label={c.name}
         count={categoryCounts[c.slug] ?? 0}
-        checked={cats.includes(c.slug)}
-        onChange={() => toggle(setCats)(c.slug)} />
+        checked={cats[0] === c.slug}
+        onChange={() => setCats([c.slug])} />
 
       )}
       </FilterGroup>
@@ -570,23 +580,29 @@ function FilterGroup({
 
 }
 
+// A filter option. `radio` draws a round single-choice button (Category);
+// otherwise it's a checkbox that can be combined with others.
 function CheckRow({
   label,
   count,
   checked,
-  onChange
+  onChange,
+  radio = false,
+  name
 
 }) {
   return (
     <label className="flex cursor-pointer items-center gap-2.5 py-1 text-sm text-warmbrown hover:text-charcoal">
       <span
         className={cn(
-          "flex h-4.5 w-4.5 items-center justify-center rounded border transition-colors",
-          checked ? "border-brand bg-brand text-white" : "border-border bg-surface"
+          "flex h-4.5 w-4.5 items-center justify-center border transition-colors",
+          radio ? "rounded-full" : "rounded",
+          checked ? radio ? "border-brand bg-surface" : "border-brand bg-brand text-white" : "border-border bg-surface"
         )}
         style={{ height: 18, width: 18 }}>
-        
-        {checked &&
+
+        {checked && radio && <span className="h-2.5 w-2.5 rounded-full bg-brand" />}
+        {checked && !radio &&
         <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
             <path
             d="M2 6l3 3 5-6"
@@ -599,7 +615,8 @@ function CheckRow({
         }
       </span>
       <input
-        type="checkbox"
+        type={radio ? "radio" : "checkbox"}
+        name={name}
         checked={checked}
         onChange={onChange}
         className="sr-only" />

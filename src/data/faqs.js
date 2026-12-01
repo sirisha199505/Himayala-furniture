@@ -26,9 +26,9 @@ export const faqs = [
 {
   id: "f3",
   category: "Delivery",
-  question: "Do you deliver across India?",
+  question: "Where do you deliver?",
   answer:
-  "We offer pan-India delivery. Metro and tier-1 cities are typically delivered within 5–10 business days; remote locations may take a little longer. You will receive tracking and a scheduled delivery slot."
+  "We deliver to your doorstep. Delivery usually takes 5–10 business days, depending on your location. Call us to confirm delivery to your area. You will receive tracking and a scheduled delivery slot."
 },
 {
   id: "f4",

@@ -4,7 +4,6 @@ import * as React from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUp } from "lucide-react";
-import { ChatLauncher, ChatPanel } from "@/components/chat/chat-widget";
 
 export function FloatingActions() {
   const pathname = usePathname();
@@ -34,10 +33,6 @@ export function FloatingActions() {
           </motion.button>
         }
       </AnimatePresence>
-
-      {/* The AI shopping assistant replaced the WhatsApp button here. */}
-      <ChatLauncher />
-      <ChatPanel />
     </div>);
 
 }

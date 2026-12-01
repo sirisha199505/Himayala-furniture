@@ -113,8 +113,8 @@ function ProductCardBase({ product, removeFromWishlistOnAdd = false }) {
       </div>
 
       {/* Amazon-style details: name, rating (only when there are real
-          reviews), a deal tag from admin badges, big price with M.R.P. and
-          % off, and the delivery line. */}
+          reviews), a deal tag from admin badges, and a big price with M.R.P.
+          and % off. */}
       <div className="flex flex-1 flex-col pt-3">
         <h3 className="line-clamp-2 text-sm font-medium leading-snug text-charcoal sm:text-[15px]">
           <Link
@@ -147,11 +147,6 @@ function ProductCardBase({ product, removeFromWishlistOnAdd = false }) {
             <span className="ml-1 font-medium text-charcoal">({discount}% off)</span>
           </p>
         }
-        <p className="mt-1.5 text-xs text-warmbrown">
-          {purchasable ?
-          <><span className="font-semibold text-charcoal">FREE Delivery</span> across India</> :
-          <span className="font-medium text-brand">Currently out of stock</span>}
-        </p>
       </div>
     </div>);
 

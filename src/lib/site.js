@@ -9,7 +9,7 @@ export const SITE = {
   legalName: "Himalayan Furniture Mart",
   tagline: "Crafted For Beautiful Living",
   description:
-  "Himalayan Furniture Mart designs and crafts premium furniture for beautiful living — sofas, beds, dining sets, office furniture, wardrobes and bespoke pieces. Luxury look, everyday comfort, with pan-India delivery and expert installation.",
+  "Himalayan Furniture Mart designs and crafts premium furniture for beautiful living — sofas, beds, dining sets, office furniture, wardrobes and bespoke pieces. Luxury look, everyday comfort, with doorstep delivery and expert installation.",
   url: "https://himalayanfurnituremart.in",
   locale: "en_IN",
   phone: "+918977392288",

@@ -3,7 +3,6 @@
 import * as React from "react";
 import { Check, Loader2, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { OpenChatButton } from "@/components/chat/chat-widget";
 import { createEnquiry } from "@/lib/api";
 import { PHONE_INPUT_PROPS } from "@/lib/utils";
 
@@ -45,9 +44,8 @@ export function ContactForm() {
         <h3 className="mt-5 font-display text-2xl font-semibold">Message sent!</h3>
         <p className="mt-2 max-w-sm text-warmbrown/80">
           Thank you for reaching out. Our team will get back to you within a few
-          hours. Have a quick question meanwhile? Ask our assistant.
+          hours.
         </p>
-        <OpenChatButton size="lg" className="mt-6" />
       </div>);
 
   }

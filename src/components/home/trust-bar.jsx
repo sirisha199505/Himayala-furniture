@@ -1,7 +1,7 @@
 import { Truck, ShieldCheck, Hammer, Headset, Ruler, Gem } from "lucide-react";
 
 const items = [
-{ icon: Truck, label: "Free Pan-India Delivery" },
+{ icon: Truck, label: "Doorstep Delivery" },
 { icon: ShieldCheck, label: "Up to 7-Year Warranty" },
 { icon: Hammer, label: "Expert Craftsmanship" },
 { icon: Ruler, label: "Custom Furniture" },
