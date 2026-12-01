@@ -5,11 +5,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { HERO_SLIDES } from "@/data/hero-slides";
+import { COMBO_SETS } from "@/data/hero-slides";
 
 const EASE = [0.22, 1, 0.36, 1];
 const INTERVAL = 4500;
-const COMBOS = HERO_SLIDES.filter((s) => s.type === "combo");
+const COMBOS = COMBO_SETS;
 // A loop needs a room on each side of the centre one; with only two sets,
 // cycle them twice so 1 BHK and 2 BHK alternate on both sides.
 const SLIDES = COMBOS.length > 0 && COMBOS.length < 3 ? [...COMBOS, ...COMBOS] : COMBOS;
@@ -21,7 +21,8 @@ function offsetOf(i, active, n) {
   return d;
 }
 
-// The 1 BHK / 2 BHK sets below the hero as a centre-mode carousel: the
+// The 1 BHK / 2 BHK sets below the hero, on a light band so they read as
+// a separate section from the dark hero banner as a centre-mode carousel: the
 // active room is large in front, the neighbours peek out smaller behind it,
 // and every few seconds the next room slides forward. Labels point at each
 // piece in the front room and link to that kind of furniture.
@@ -42,7 +43,7 @@ export function ComboShowcase() {
 
   return (
     <section
-      className="overflow-hidden bg-charcoal py-5 sm:py-8"
+      className="overflow-hidden bg-gradient-to-b from-beige to-ivory py-6 sm:py-10"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       aria-roledescription="carousel"

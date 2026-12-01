@@ -1,8 +1,6 @@
 import { HeroCarousel } from "@/components/home/hero-carousel";
 import { TrustBar } from "@/components/home/trust-bar";
 import { ComboShowcase } from "@/components/home/combo-showcase";
-import { CategoryGrid } from "@/components/home/category-grid";
-import { BedTypes } from "@/components/home/bed-types";
 import { WhyUs } from "@/components/home/why-us";
 import { BestSellers } from "@/components/home/best-sellers";
 import { Testimonials } from "@/components/home/testimonials";
@@ -43,9 +41,7 @@ export default async function HomePage() {
       <HeroCarousel />
       <ComboShowcase />
       <TrustBar />
-      <CategoryGrid />
       <BestSellers />
-      <BedTypes />
       <WhyUs />
       <Testimonials items={testimonials} />
       <FaqPreview />

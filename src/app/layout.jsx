@@ -8,6 +8,7 @@ import { localBusinessLd, DEFAULT_OG } from "@/lib/seo";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { FloatingActions } from "@/components/layout/floating-actions";
+import { ScrollToTop } from "@/components/layout/scroll-to-top";
 import { CompareBar } from "@/components/layout/compare-bar";
 import { Toaster } from "@/components/ui/toaster";
 import { CatalogProvider } from "@/components/providers/catalog-provider";
@@ -105,6 +106,7 @@ export default async function RootLayout({
           
           Skip to content
         </a>
+        <ScrollToTop />
         <CatalogProvider>
           <Header config={config} />
           <main id="main">{children}</main>

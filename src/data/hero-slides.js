@@ -1,16 +1,17 @@
-// Homepage hero slides (full-HD, 16:9 — keep new photos 2400×1350 so they
-// stay sharp on large screens).
+// Homepage photos (full-HD, 16:9 — keep new ones 2400×1350 so they stay
+// sharp on large screens). Each photo is used in one place only.
 //
-// type "combo": a room photo with labels pointing at each piece. A label's
-//   `x`/`y` are percentages of the photo's width/height at the piece it names;
-//   if you swap the photo, re-measure them. `href` is where clicking it goes.
-// type "collection": a category slide with a left-aligned headline.
+// COMBO_SETS — the 1 BHK / 2 BHK carousel below the hero: a room photo with
+//   labels pointing at each piece. A label's `x`/`y` are percentages of the
+//   photo's width/height at the piece it names; if you swap the photo,
+//   re-measure them. `href` is where clicking it goes.
+// HERO_SLIDES — the full-screen banner: one category per slide with a
+//   left-aligned headline.
 //
 // The room photos are placeholders until the client's own combo-set photos
 // arrive — replace `image` and the labels together.
-export const HERO_SLIDES = [
+export const COMBO_SETS = [
 {
-  type: "combo",
   size: "2 BHK",
   sub: "Everything you need for a beautiful home",
   image: "/images/hd/combo-2bhk.jpg",
@@ -24,7 +25,6 @@ export const HERO_SLIDES = [
 
 },
 {
-  type: "combo",
   size: "1 BHK",
   sub: "Move-in ready, in a single order",
   image: "/images/hd/combo-1bhk.jpg",
@@ -35,9 +35,11 @@ export const HERO_SLIDES = [
   { text: "Storage Cabinet", x: 11, y: 56, href: "/products?category=storage-furniture" },
   { text: "Storage Cabinet", x: 70, y: 34, href: "/products?category=storage-furniture" }]
 
-},
+}];
+
+// Hero banners (one per category), shown above the combo carousel.
+export const HERO_SLIDES = [
 {
-  type: "collection",
   eyebrow: "Wardrobes",
   heading: "Storage That",
   highlight: "Looks Beautiful",
@@ -47,7 +49,6 @@ export const HERO_SLIDES = [
   cta: "Shop Wardrobes"
 },
 {
-  type: "collection",
   eyebrow: "Beds",
   heading: "Rest In",
   highlight: "Quiet Luxury",
@@ -57,7 +58,6 @@ export const HERO_SLIDES = [
   cta: "Shop Beds"
 },
 {
-  type: "collection",
   eyebrow: "Living Room",
   heading: "Crafted For",
   highlight: "Beautiful Living",
@@ -67,7 +67,6 @@ export const HERO_SLIDES = [
   cta: "Shop Sofas"
 },
 {
-  type: "collection",
   eyebrow: "Dining",
   heading: "Gather Around",
   highlight: "Every Meal",
@@ -77,7 +76,6 @@ export const HERO_SLIDES = [
   cta: "Shop Dining"
 },
 {
-  type: "collection",
   eyebrow: "Office Furniture",
   heading: "Work In",
   highlight: "Boardroom Style",

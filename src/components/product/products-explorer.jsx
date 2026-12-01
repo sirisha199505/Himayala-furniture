@@ -132,7 +132,22 @@ export function ProductsExplorer() {
     // loads (the "search/filter shows wrong results" glitch).
   }, [deferredQuery, cats, mats, colors, maxPrice, sort, products, priceRange.max, catNameBySlug]);
 
+  // A changed filter or sort shows the first page again, from the top of
+  // the results (only when the shopper has scrolled past it). Typing in the
+  // search box doesn't jump the page.
+  const resultsRef = React.useRef(null);
+  const filtersReady = React.useRef(false);
   React.useEffect(() => setVisible(PAGE_SIZE), [deferredQuery, cats, mats, colors, maxPrice, sort]);
+  React.useEffect(() => {
+    if (!filtersReady.current) {
+      filtersReady.current = true;
+      return;
+    }
+    const top = resultsRef.current?.getBoundingClientRect().top;
+    if (top !== undefined && top < 0) {
+      window.scrollTo({ top: window.scrollY + top - 96, behavior: "smooth" });
+    }
+  }, [cats, mats, colors, maxPrice, sort]);
 
   const activeCount =
   cats.length + mats.length + colors.length + (
@@ -289,7 +304,7 @@ export function ProductsExplorer() {
       </aside>
 
       {/* Main */}
-      <div className="md:col-span-8 lg:col-span-9">
+      <div ref={resultsRef} className="md:col-span-8 lg:col-span-9">
         {/* Toolbar */}
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative flex-1">

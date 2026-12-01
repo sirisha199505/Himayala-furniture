@@ -14,8 +14,7 @@ const INTERVAL = 5000;
 // on phones, filling the screen below the header from tablets up.
 const HEIGHT = "var(--hero-h)";
 // The 16:9 photo is scaled to cover the banner (like object-cover) inside a
-// box of the photo's own shape, and combo labels are placed on that same
-// box — so they stay on the piece they name however the screen crops it.
+// box of the photo's own shape, so the slow zoom never shows an edge.
 const COVER_WIDTH = `max(100vw, calc(${HEIGHT} * 16 / 9))`;
 
 const rise = (delay = 0) => ({
@@ -64,30 +63,24 @@ export function HeroCarousel() {
             <div className={`absolute inset-0 ${reduce ? "" : "animate-hero-zoom"}`}>
               <Image
                 src={slide.image}
-                alt={slide.type === "combo" ? `Complete ${slide.size} furniture set` : slide.eyebrow}
+                alt={slide.eyebrow}
                 fill
                 priority={index === 0}
                 quality={90}
                 sizes="100vw"
                 className="object-cover" />
 
-              {slide.type === "combo" && <ComboLabels labels={slide.labels} />}
             </div>
           </div>
-          {slide.type === "combo" ?
-          <div className="absolute inset-x-0 top-0 h-2/5 bg-gradient-to-b from-white/90 via-white/50 to-transparent" /> :
           <div
             className="absolute inset-0"
             style={{ background: "linear-gradient(90deg, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.42) 45%, rgba(0,0,0,0.15) 100%)" }} />
-          }
         </motion.div>
       </AnimatePresence>
 
       {/* Copy */}
       <AnimatePresence mode="wait">
-        {slide.type === "combo" ?
-        <ComboHeading key={index} slide={slide} /> :
-        <CollectionHeading key={index} slide={slide} />}
+        <CollectionHeading key={index} slide={slide} />
       </AnimatePresence>
 
       <Arrow side="left" onClick={() => go(-1)} />
@@ -119,48 +112,6 @@ export function HeroCarousel() {
       </div>
     </section>);
 
-}
-
-// Centred "COMPLETE 2 BHK SET" over a room photo.
-function ComboHeading({ slide }) {
-  return (
-    <div className="absolute inset-x-0 top-[5%] z-10 flex flex-col items-center px-4 text-center">
-      <motion.span
-        {...rise(0)}
-        className="rounded-full bg-gradient-to-r from-bronze to-walnut px-4 py-0.5 text-[10px] font-semibold uppercase tracking-[0.3em] text-white sm:px-6 sm:py-1 sm:text-base">
-        Complete
-      </motion.span>
-      <motion.h2
-        {...rise(0.15)}
-        className="mt-2 font-display text-4xl font-extrabold uppercase leading-none text-charcoal sm:text-6xl lg:text-8xl">
-        <span className="bg-gradient-to-b from-bronze to-walnut bg-clip-text text-transparent">{slide.size}</span> Set
-      </motion.h2>
-      <motion.p {...rise(0.3)} className="mt-1.5 text-sm font-medium text-charcoal/80 sm:text-xl">
-        {slide.sub}
-      </motion.p>
-    </div>);
-
-}
-
-// Clickable labels just above the piece they name, popping in one by one.
-// Hidden on phones, where they'd be too small to read or tap.
-function ComboLabels({ labels }) {
-  return labels.map((l, n) =>
-  <Link
-    key={`${l.text}-${l.x}`}
-    href={l.href}
-    className="group absolute z-10 hidden -translate-x-1/2 -translate-y-full sm:block"
-    style={{ left: `${l.x}%`, top: `${l.y}%` }}>
-
-      <span className="animate-label-pop flex flex-col items-center" style={{ animationDelay: `${700 + n * 180}ms` }}>
-        <span className="whitespace-nowrap rounded-full bg-charcoal/85 px-3 py-1 text-xs font-medium text-white shadow transition-colors group-hover:bg-brand lg:text-sm">
-          {l.text}
-        </span>
-        <span className="h-3 w-px bg-white" />
-        <span className="h-2 w-2 rounded-full border-2 border-white bg-charcoal transition-colors group-hover:bg-brand" />
-      </span>
-    </Link>
-  );
 }
 
 // Left-aligned editorial headline over a category photo.
