@@ -203,7 +203,7 @@ export default async function ProductPage({
               Specifications
             </h2>
             <dl className="mt-5 divide-y divide-border rounded-2xl border border-border bg-surface">
-              {(product.specs ?? []).map((s) =>
+              {specRows(product, category).map((s) =>
               <div
                 key={s.label}
                 className="flex justify-between gap-4 px-5 py-3.5 text-sm">
@@ -214,23 +214,19 @@ export default async function ProductPage({
                   </dd>
                 </div>
               )}
-              {product.materials?.length > 0 &&
-              <div className="flex justify-between gap-4 px-5 py-3.5 text-sm">
-                <dt className="text-muted">Materials</dt>
-                <dd className="text-right font-medium text-charcoal">
-                  {product.materials.join(", ")}
-                </dd>
-              </div>
-              }
-              {product.weight &&
-              <div className="flex justify-between gap-4 px-5 py-3.5 text-sm">
-                  <dt className="text-muted">Weight</dt>
-                  <dd className="text-right font-medium text-charcoal">
-                    {product.weight} kg
-                  </dd>
-                </div>
-              }
             </dl>
+
+            <div className="mt-6 rounded-2xl border border-border bg-surface p-5">
+              <h3 className="font-semibold text-charcoal">Care &amp; Maintenance</h3>
+              <ul className="mt-3 grid gap-2.5 text-sm text-warmbrown/85 sm:grid-cols-2">
+                {CARE_TIPS.map((tip) =>
+                <li key={tip} className="flex gap-2">
+                    <Check size={16} className="mt-0.5 shrink-0 text-brand" />
+                    {tip}
+                  </li>
+                )}
+              </ul>
+            </div>
           </div>
 
           <div className="space-y-4">
@@ -279,6 +275,37 @@ export default async function ProductPage({
       </section>
     </>);
 
+}
+
+const CARE_TIPS = [
+"Dust regularly with a soft, dry cloth",
+"Wipe spills at once; avoid harsh cleaners",
+"Keep away from direct sunlight and damp walls",
+"Lift, don't drag, when moving it"];
+
+
+// Specification rows: whatever the admin entered first, then details every
+// product has (category, size, finishes, warranty …). A detail is skipped when
+// its value is empty or an admin row already covers the same topic (matched by
+// keyword, so "Primary Material" covers Materials).
+function specRows(product, category) {
+  const d = product.dimensions;
+  const derived = [
+  [/categor/, "Category", category?.name],
+  [/dimension|size/, "Dimensions (W × D × H)", d?.width ? `${d.width} × ${d.depth} × ${d.height} cm` : "Contact us for sizes"],
+  [/material/, "Materials", product.materials?.join(", ")],
+  [/finish|colou?r/, "Available finishes", product.colors?.map((c) => c?.name).filter(Boolean).join(", ")],
+  [/seat/, "Seating", product.seating],
+  [/weight/, "Weight", product.weight && `${product.weight} kg`],
+  [/warranty/, "Warranty", product.warranty || "Standard warranty"],
+  [/availab|stock/, "Availability", product.inStock === false ? "Made to order" : "In stock"]];
+
+  const rows = (product.specs ?? []).filter((s) => s?.label && s?.value);
+  const labels = rows.map((s) => s.label.toLowerCase());
+  for (const [topic, label, value] of derived) {
+    if (value && !labels.some((l) => topic.test(l))) rows.push({ label, value });
+  }
+  return rows;
 }
 
 function QuickSpec({
