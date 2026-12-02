@@ -8,7 +8,6 @@ import { cn, formatPrice } from "@/lib/utils";
 import { ProductCard } from "@/components/product/product-card";
 import { Button } from "@/components/ui/button";
 import { useCatalog } from "@/components/providers/catalog-provider";
-import { CatalogueLink } from "@/components/product/catalogue-link";
 
 const PAGE_SIZE = 8;
 
@@ -388,8 +387,6 @@ export function ProductsExplorer() {
             </div>);
 
         })()}
-
-        {cats.includes("chairs") && <CatalogueLink className="mb-6" />}
 
         {/* Active filters, always visible at every breakpoint — on mobile the
             sidebar is hidden in a drawer, which is how a stray category filter

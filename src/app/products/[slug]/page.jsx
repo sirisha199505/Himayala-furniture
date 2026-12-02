@@ -21,7 +21,6 @@ import { FinishSelector } from "@/components/product/finish-selector";
 import { ProductActions } from "@/components/product/product-actions";
 import { ProductSlider } from "@/components/product/product-slider";
 import { BuyActions } from "@/components/product/buy-actions";
-import { CatalogueLink, isMbmProduct } from "@/components/product/catalogue-link";
 import { JsonLd } from "@/components/seo/json-ld";
 import { productLd, breadcrumbLd, pageMeta } from "@/lib/seo";
 
@@ -232,7 +231,6 @@ export default async function ProductPage({
                 </div>
               }
             </dl>
-            {isMbmProduct(product) && <CatalogueLink className="mt-5" />}
           </div>
 
           <div className="space-y-4">
