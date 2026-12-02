@@ -3,7 +3,7 @@
 //
 // Run from the UI project root:
 //   "/path/to/node.exe" --experimental-default-type=module scripts/export-catalog.mjs
-// Writes: ../Himalayan-Mart-api/Himalayan-api/scripts/catalog.json
+// Writes: ../Himalayan-Mart-api/scripts/data/catalog.json
 import { writeFileSync } from "node:fs";
 import { products } from "../src/data/products.js";
 
@@ -31,6 +31,6 @@ const rows = products.map((p) => ({
   specs: p.specs ?? []
 }));
 
-const out = "../Himalayan-Mart-api/Himalayan-api/scripts/catalog.json";
+const out = "../Himalayan-Mart-api/scripts/data/catalog.json";
 writeFileSync(out, JSON.stringify(rows, null, 2));
 console.log(`Wrote ${rows.length} products to ${out}`);

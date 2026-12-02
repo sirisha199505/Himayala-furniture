@@ -11,7 +11,7 @@ import { stories } from "../src/data/stories.js";
 import { galleryItems } from "../src/data/gallery.js";
 import { faqs } from "../src/data/faqs.js";
 
-const API = "../Himalayan-Mart-api/Himalayan-api/scripts";
+const API = "../Himalayan-Mart-api/scripts/data";
 const snakeKey = (k) => k.replace(/[A-Z]/g, (m) => "_" + m.toLowerCase());
 
 // Convert only TOP-LEVEL keys (nested jsonb values stay as-is). Optionally drop
