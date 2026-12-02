@@ -41,9 +41,6 @@ src/
                                       the API; these show if it can't be reached
 
 public/              Images, logos and icons, served as-is
-
-scripts/             One-off tools: export-*.mjs copy the content in src/data
-                     into the API's scripts/data/ folder for importing
 ```
 
 ## Running it locally
