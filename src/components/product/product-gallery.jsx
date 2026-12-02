@@ -92,11 +92,34 @@ export function ProductGallery({
   const step = (dir) => selectThumb(pics[(index + dir + pics.length) % pics.length]);
 
   // Amazon-style: the whole product on white (never cropped), thumbnails in a
-  // row underneath, and a full-view viewer to flip through every photo.
+  // column beside it (a row underneath on phones), and a full-view viewer to
+  // flip through every photo. The main photo is capped to the screen height
+  // (minus the sticky header) so the whole gallery fits without scrolling.
   return (
-    <div>
+    <div className="flex flex-col-reverse gap-3 sm:flex-row">
+      {pics.length > 1 &&
+      <div className="flex shrink-0 justify-center gap-2 overflow-x-auto p-0.5 sm:max-h-[calc(100dvh-10rem)] sm:flex-col sm:justify-start sm:overflow-y-auto sm:overflow-x-visible">
+          {pics.map((src, i) =>
+        <button
+          key={i}
+          onMouseEnter={() => selectThumb(src)}
+          onClick={() => selectThumb(src)}
+          aria-label={`View image ${i + 1}`}
+          aria-current={src === current}
+          className={cn(
+            "relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-white transition-all lg:h-20 lg:w-20",
+            src === current ? "border-brand" : "border-border opacity-70 hover:opacity-100"
+          )}>
+
+              <SmartImage src={src} alt="" sizes="80px" className="object-contain" />
+            </button>
+        )}
+        </div>
+      }
+
+      <div className="min-w-0 flex-1">
       <div
-        className="relative aspect-square cursor-zoom-in overflow-hidden rounded-3xl border border-border bg-white"
+        className="relative aspect-square max-h-[calc(100dvh-10rem)] w-full cursor-zoom-in overflow-hidden rounded-3xl border border-border bg-white"
         onMouseEnter={() => setZoom(true)}
         onMouseLeave={() => setZoom(false)}
         onMouseMove={onMove}
@@ -124,26 +147,7 @@ export function ProductGallery({
 
         <Expand size={15} /> Click to see full view
       </button>
-
-      {pics.length > 1 &&
-      <div className="mt-3 flex flex-wrap justify-center gap-3">
-          {pics.map((src, i) =>
-        <button
-          key={i}
-          onMouseEnter={() => selectThumb(src)}
-          onClick={() => selectThumb(src)}
-          aria-label={`View image ${i + 1}`}
-          aria-current={src === current}
-          className={cn(
-            "relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-white transition-all sm:h-20 sm:w-20",
-            src === current ? "border-brand" : "border-border opacity-70 hover:opacity-100"
-          )}>
-
-              <SmartImage src={src} alt="" sizes="80px" className="object-contain" />
-            </button>
-        )}
-        </div>
-      }
+      </div>
 
       <Dialog open={full} onOpenChange={setFull}>
         <DialogContent
