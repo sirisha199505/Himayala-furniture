@@ -130,24 +130,65 @@ export function Header({ config = DEFAULT_STORE_CONFIG }) {
 
 }
 
+// Opens on hover or keyboard focus; closes on mouse-leave, a click/tap
+// anywhere outside it, Esc, choosing an item, or moving to another page.
 function NavItem({ item }) {
   const hasChildren = item.children.length > 0;
+  const [open, setOpen] = React.useState(false);
+  const ref = React.useRef(null);
+  const pathname = usePathname();
+
+  React.useEffect(() => setOpen(false), [pathname]);
+
+  React.useEffect(() => {
+    if (!open) return;
+    const close = () => {
+      setOpen(false);
+      if (ref.current?.contains(document.activeElement)) document.activeElement.blur();
+    };
+    const onPointerDown = (e) => { if (!ref.current?.contains(e.target)) close(); };
+    const onKeyDown = (e) => { if (e.key === "Escape") close(); };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
   return (
-    <div className="group relative flex">
+    <div
+      ref={ref}
+      className="relative flex"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      onFocus={() => setOpen(true)}
+      onBlur={(e) => { if (!ref.current?.contains(e.relatedTarget)) setOpen(false); }}>
       <Link
         href={item.href}
-        className="relative flex items-center gap-1 px-2.5 py-5 text-[15px] font-medium text-charcoal transition-colors group-hover:text-brand group-focus-within:text-brand 2xl:px-3.5">
+        aria-expanded={hasChildren ? open : undefined}
+        className={cn(
+          "relative flex items-center gap-1 px-2.5 py-5 text-[15px] font-medium transition-colors 2xl:px-3.5",
+          open ? "text-brand" : "text-charcoal hover:text-brand"
+        )}>
 
         {item.label}
-        <span className="absolute inset-x-2.5 bottom-0 h-0.5 origin-left scale-x-0 bg-brand transition-transform duration-300 group-hover:scale-x-100 2xl:inset-x-3.5" />
+        <span className={cn(
+          "absolute inset-x-2.5 bottom-0 h-0.5 origin-left bg-brand transition-transform duration-300 2xl:inset-x-3.5",
+          open ? "scale-x-100" : "scale-x-0"
+        )} />
       </Link>
 
       {hasChildren &&
-      <div className="invisible absolute left-0 top-full z-50 min-w-[14rem] translate-y-2 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+      <div className={cn(
+        "absolute left-0 top-full z-50 min-w-[14rem] transition-all duration-200",
+        open ? "visible translate-y-0 opacity-100" : "invisible translate-y-2 opacity-0"
+      )}>
           <ul className="rounded-b-lg border-t border-border bg-surface py-3 shadow-elevated">
             {item.children.map((c) =>
           <li key={c.href}>
                 <Link
+              onClick={() => setOpen(false)}
               href={c.href}
               className="block px-5 py-2 text-sm text-charcoal transition-colors hover:bg-beige/60 hover:text-brand">
 
