@@ -468,7 +468,7 @@ export function ProductsExplorer() {
                 <Button
               size="lg"
               variant="outline"
-              onClick={() => setVisible((v) => v + PAGE_SIZE)}>
+              onClick={() => setVisible(Infinity)}>
               
                   Load More
                 </Button>
